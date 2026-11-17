@@ -44,3 +44,6 @@ node_modules/
 .a2app/*
 !.a2app/toolkit.json
 !.a2app/system-hashes.json
+
+# Runtime data the app keeps beside its database (the company_os clone has its own git history).
+data/
