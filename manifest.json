@@ -360,7 +360,18 @@
   ],
   "modificationLock": false,
   "capabilities": {
-    "integrations": []
+    "integrations": [
+      "discord",
+      "github",
+      "google_drive",
+      "google_workspace",
+      "google_youtube",
+      "stripe",
+      "twitter"
+    ],
+    "actions": [
+      "run_posthog_query"
+    ]
   },
   "pipeline": {
     "install": "node pb-fetch.mjs && npm --prefix frontend install --ignore-scripts --no-audit --no-fund",
