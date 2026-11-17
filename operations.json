@@ -1,0 +1,4953 @@
+{
+  "operations": [
+    {
+      "name": "mission.overview",
+      "description": "Mission Control summary: cash, burn, runway, MRR/ARR, 12-month series, GitHub stars, today's announcement.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "mission",
+      "params": {}
+    },
+    {
+      "name": "mission.visitors",
+      "description": "Website visitor locations (PostHog, last 30 days) shown on the Mission globe.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "mission",
+      "params": {}
+    },
+    {
+      "name": "priorities.list",
+      "description": "List Mission priorities.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "priorities",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "priorities.get",
+      "description": "Get one priority by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "priorities",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "priorities.create",
+      "description": "Create a priority.",
+      "destructive": false,
+      "module": "priorities",
+      "params": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Priority text."
+        },
+        "note": {
+          "type": "string",
+          "description": "Extra note."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Done or not."
+        },
+        "order_idx": {
+          "type": "number",
+          "description": "Sort position (lower first)."
+        }
+      }
+    },
+    {
+      "name": "priorities.update",
+      "description": "Update a priority; only the params you pass change.",
+      "destructive": false,
+      "module": "priorities",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Priority text."
+        },
+        "note": {
+          "type": "string",
+          "description": "Extra note."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Done or not."
+        },
+        "order_idx": {
+          "type": "number",
+          "description": "Sort position (lower first)."
+        }
+      }
+    },
+    {
+      "name": "priorities.delete",
+      "description": "Delete a priority.",
+      "destructive": true,
+      "module": "priorities",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "announcements.list",
+      "description": "List daily announcements, newest first.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "announcements",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "announcements.set",
+      "description": "Set the announcement for a day (replaces that day's announcement).",
+      "destructive": false,
+      "module": "announcements",
+      "params": {
+        "content": {
+          "type": "string",
+          "required": true,
+          "description": "Announcement text."
+        },
+        "for_date": {
+          "type": "string",
+          "description": "Day it is for; defaults to today (YYYY-MM-DD)."
+        },
+        "author": {
+          "type": "string",
+          "description": "Author name."
+        }
+      }
+    },
+    {
+      "name": "announcements.delete",
+      "description": "Delete an announcement.",
+      "destructive": true,
+      "module": "announcements",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "calendar.list",
+      "description": "List Mission calendar events (the custom events people add).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "calendar",
+      "params": {
+        "from": {
+          "type": "string",
+          "description": "Only events on or after this day (YYYY-MM-DD)."
+        },
+        "to": {
+          "type": "string",
+          "description": "Only events on or before this day (YYYY-MM-DD)."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "calendar.create",
+      "description": "Add an event to the Mission calendar.",
+      "destructive": false,
+      "module": "calendar",
+      "params": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Event title."
+        },
+        "event_date": {
+          "type": "string",
+          "required": true,
+          "description": "Event day (YYYY-MM-DD)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        }
+      }
+    },
+    {
+      "name": "calendar.update",
+      "description": "Update a calendar event; only the params you pass change.",
+      "destructive": false,
+      "module": "calendar",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Event title."
+        },
+        "event_date": {
+          "type": "string",
+          "description": "Event day (YYYY-MM-DD)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        }
+      }
+    },
+    {
+      "name": "calendar.delete",
+      "description": "Delete a calendar event.",
+      "destructive": true,
+      "module": "calendar",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "objectives.list",
+      "description": "List objectives (OKRs, each with its key results).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "objectives",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "objectives.get",
+      "description": "Get one objective by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "objectives",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "objectives.create",
+      "description": "Create an objective.",
+      "destructive": false,
+      "module": "objectives",
+      "params": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Objective."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "period": {
+          "type": "string",
+          "description": "Period (YYYY-Qn, e.g. 2026-Q4)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "active",
+            "paused",
+            "done",
+            "dropped"
+          ],
+          "description": "Status (new objectives are active)."
+        }
+      }
+    },
+    {
+      "name": "objectives.update",
+      "description": "Update an objective; only the params you pass change.",
+      "destructive": false,
+      "module": "objectives",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Objective."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "period": {
+          "type": "string",
+          "description": "Period (YYYY-Qn, e.g. 2026-Q4)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "active",
+            "paused",
+            "done",
+            "dropped"
+          ],
+          "description": "Status (new objectives are active)."
+        }
+      }
+    },
+    {
+      "name": "objectives.delete",
+      "description": "Delete an objective.",
+      "destructive": true,
+      "module": "objectives",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "key-results.list",
+      "description": "List key results.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "key-results",
+      "params": {
+        "objective_id": {
+          "type": "string",
+          "description": "Only this objective's key results."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "key-results.get",
+      "description": "Get one key result by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "key-results",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "key-results.create",
+      "description": "Create a key result.",
+      "destructive": false,
+      "module": "key-results",
+      "params": {
+        "objective_id": {
+          "type": "string",
+          "required": true,
+          "description": "Objective id this key result belongs to."
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Key result."
+        },
+        "metric": {
+          "type": "string",
+          "description": "Metric name."
+        },
+        "start_value": {
+          "type": "number",
+          "description": "Start value."
+        },
+        "current_value": {
+          "type": "number",
+          "description": "Current value."
+        },
+        "target_value": {
+          "type": "number",
+          "description": "Target value."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        }
+      }
+    },
+    {
+      "name": "key-results.update",
+      "description": "Update a key result; only the params you pass change.",
+      "destructive": false,
+      "module": "key-results",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "objective_id": {
+          "type": "string",
+          "description": "Objective id this key result belongs to."
+        },
+        "title": {
+          "type": "string",
+          "description": "Key result."
+        },
+        "metric": {
+          "type": "string",
+          "description": "Metric name."
+        },
+        "start_value": {
+          "type": "number",
+          "description": "Start value."
+        },
+        "current_value": {
+          "type": "number",
+          "description": "Current value."
+        },
+        "target_value": {
+          "type": "number",
+          "description": "Target value."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        }
+      }
+    },
+    {
+      "name": "key-results.delete",
+      "description": "Delete a key result.",
+      "destructive": true,
+      "module": "key-results",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "roadmap.list",
+      "description": "List roadmap items.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "roadmap",
+      "params": {
+        "product_id": {
+          "type": "string",
+          "description": "Only this product's roadmap."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "roadmap.get",
+      "description": "Get one roadmap item by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "roadmap",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "roadmap.create",
+      "description": "Create a roadmap item.",
+      "destructive": false,
+      "module": "roadmap",
+      "params": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Roadmap item."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "quarter": {
+          "type": "string",
+          "description": "Quarter (YYYY-Qn, e.g. 2026-Q4)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "planned",
+            "in_progress",
+            "done",
+            "cut"
+          ],
+          "description": "Status (new items are planned)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "target_date": {
+          "type": "string",
+          "description": "Target date (YYYY-MM-DD)."
+        },
+        "product_id": {
+          "type": "string",
+          "description": "Product id for a product roadmap; leave empty for the company roadmap."
+        },
+        "github_ref": {
+          "type": "string",
+          "description": "Linked GitHub issue/PR reference."
+        },
+        "prerequisite_ids": {
+          "type": "string",
+          "description": "Comma-separated ids of roadmap items this one depends on."
+        }
+      }
+    },
+    {
+      "name": "roadmap.update",
+      "description": "Update a roadmap item; only the params you pass change.",
+      "destructive": false,
+      "module": "roadmap",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Roadmap item."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "quarter": {
+          "type": "string",
+          "description": "Quarter (YYYY-Qn, e.g. 2026-Q4)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "planned",
+            "in_progress",
+            "done",
+            "cut"
+          ],
+          "description": "Status (new items are planned)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "target_date": {
+          "type": "string",
+          "description": "Target date (YYYY-MM-DD)."
+        },
+        "product_id": {
+          "type": "string",
+          "description": "Product id for a product roadmap; leave empty for the company roadmap."
+        },
+        "github_ref": {
+          "type": "string",
+          "description": "Linked GitHub issue/PR reference."
+        },
+        "prerequisite_ids": {
+          "type": "string",
+          "description": "Comma-separated ids of roadmap items this one depends on."
+        }
+      }
+    },
+    {
+      "name": "roadmap.delete",
+      "description": "Delete a roadmap item.",
+      "destructive": true,
+      "module": "roadmap",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "diagrams.list",
+      "description": "List diagram references (Strategy > Diagrams).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "diagrams",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "diagrams.get",
+      "description": "Get one diagram reference by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "diagrams",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "diagrams.create",
+      "description": "Create a diagram reference.",
+      "destructive": false,
+      "module": "diagrams",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Diagram name."
+        },
+        "url": {
+          "type": "string",
+          "description": "Link to the diagram."
+        },
+        "gdrive_file_id": {
+          "type": "string",
+          "description": "Google Drive file id."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "last_modified": {
+          "type": "string",
+          "description": "Last modified (ISO date)."
+        }
+      }
+    },
+    {
+      "name": "diagrams.update",
+      "description": "Update a diagram reference; only the params you pass change.",
+      "destructive": false,
+      "module": "diagrams",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Diagram name."
+        },
+        "url": {
+          "type": "string",
+          "description": "Link to the diagram."
+        },
+        "gdrive_file_id": {
+          "type": "string",
+          "description": "Google Drive file id."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "last_modified": {
+          "type": "string",
+          "description": "Last modified (ISO date)."
+        }
+      }
+    },
+    {
+      "name": "diagrams.delete",
+      "description": "Delete a diagram reference.",
+      "destructive": true,
+      "module": "diagrams",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "team.list",
+      "description": "List team members with their profile, Discord activity and page.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "team",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "team.get",
+      "description": "Get one team member, including their free-form page (markdown).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "team",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "team.create",
+      "description": "Add a team member (admin).",
+      "destructive": false,
+      "module": "team",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Full name."
+        },
+        "role_title": {
+          "type": "string",
+          "description": "Role / title."
+        },
+        "email": {
+          "type": "string",
+          "description": "Account email (links the member to their login)."
+        },
+        "discord_id": {
+          "type": "string",
+          "description": "Discord user id."
+        },
+        "focus": {
+          "type": "string",
+          "description": "Current focus."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "active",
+            "on_leave",
+            "departed"
+          ],
+          "description": "Status."
+        }
+      }
+    },
+    {
+      "name": "team.update",
+      "description": "Update a team member's profile or page; only the params you pass change.",
+      "destructive": false,
+      "module": "team",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name."
+        },
+        "role_title": {
+          "type": "string",
+          "description": "Role / title."
+        },
+        "email": {
+          "type": "string",
+          "description": "Account email (links the member to their login)."
+        },
+        "discord_id": {
+          "type": "string",
+          "description": "Discord user id."
+        },
+        "focus": {
+          "type": "string",
+          "description": "Current focus."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "active",
+            "on_leave",
+            "departed"
+          ],
+          "description": "Status."
+        },
+        "page": {
+          "type": "string",
+          "description": "Replace their page with this markdown."
+        },
+        "page_file": {
+          "type": "string",
+          "description": "Absolute path to a local markdown file to use as their page."
+        },
+        "avatar_path": {
+          "type": "string",
+          "description": "Absolute path to a local image to upload as their profile picture."
+        },
+        "avatar": {
+          "type": "string",
+          "description": "Profile picture URL (use avatar_path to upload a local image instead)."
+        }
+      }
+    },
+    {
+      "name": "team.delete",
+      "description": "Remove a team member (admin).",
+      "destructive": true,
+      "module": "team",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "candidates.list",
+      "description": "List hiring candidates.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "candidates",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "candidates.get",
+      "description": "Get one candidate by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "candidates",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "candidates.create",
+      "description": "Create a candidate.",
+      "destructive": false,
+      "module": "candidates",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Candidate name."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role applied for."
+        },
+        "stage": {
+          "type": "enum",
+          "values": [
+            "applied",
+            "screen",
+            "interview",
+            "offer",
+            "hired",
+            "rejected"
+          ],
+          "description": "Pipeline stage (new candidates start at applied)."
+        },
+        "next_action": {
+          "type": "string",
+          "description": "Next action."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where they came from."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email."
+        },
+        "link": {
+          "type": "string",
+          "description": "Profile / CV link."
+        },
+        "salary_expectation": {
+          "type": "string",
+          "description": "Salary expectation."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Rating (1-5)."
+        },
+        "interview_date": {
+          "type": "string",
+          "description": "Interview date (YYYY-MM-DD)."
+        },
+        "rejection_reason": {
+          "type": "string",
+          "description": "Why rejected."
+        }
+      }
+    },
+    {
+      "name": "candidates.update",
+      "description": "Update a candidate; only the params you pass change.",
+      "destructive": false,
+      "module": "candidates",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Candidate name."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role applied for."
+        },
+        "stage": {
+          "type": "enum",
+          "values": [
+            "applied",
+            "screen",
+            "interview",
+            "offer",
+            "hired",
+            "rejected"
+          ],
+          "description": "Pipeline stage (new candidates start at applied)."
+        },
+        "next_action": {
+          "type": "string",
+          "description": "Next action."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where they came from."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email."
+        },
+        "link": {
+          "type": "string",
+          "description": "Profile / CV link."
+        },
+        "salary_expectation": {
+          "type": "string",
+          "description": "Salary expectation."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Rating (1-5)."
+        },
+        "interview_date": {
+          "type": "string",
+          "description": "Interview date (YYYY-MM-DD)."
+        },
+        "rejection_reason": {
+          "type": "string",
+          "description": "Why rejected."
+        }
+      }
+    },
+    {
+      "name": "candidates.delete",
+      "description": "Delete a candidate.",
+      "destructive": true,
+      "module": "candidates",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "products.list",
+      "description": "List products.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "products",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "products.get",
+      "description": "Get one product by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "products",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "products.create",
+      "description": "Create a product.",
+      "destructive": false,
+      "module": "products",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Product name."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "github_repo": {
+          "type": "string",
+          "description": "GitHub repo (owner/repo or URL)."
+        }
+      }
+    },
+    {
+      "name": "products.update",
+      "description": "Update a product; only the params you pass change.",
+      "destructive": false,
+      "module": "products",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Product name."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "github_repo": {
+          "type": "string",
+          "description": "GitHub repo (owner/repo or URL)."
+        }
+      }
+    },
+    {
+      "name": "products.delete",
+      "description": "Delete a product.",
+      "destructive": true,
+      "module": "products",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "sprint.list",
+      "description": "List sprint board items.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "sprint",
+      "params": {
+        "product_id": {
+          "type": "string",
+          "description": "Only this product's items."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "sprint.get",
+      "description": "Get one sprint item by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "sprint",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "sprint.create",
+      "description": "Create a sprint item.",
+      "destructive": false,
+      "module": "sprint",
+      "params": {
+        "product_id": {
+          "type": "string",
+          "required": true,
+          "description": "Product id."
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Item title."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "backlog",
+            "doing",
+            "review",
+            "done"
+          ],
+          "description": "Board column (new items start in backlog)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "sprint": {
+          "type": "string",
+          "description": "Sprint label, e.g. 2026-W40."
+        },
+        "estimate": {
+          "type": "number",
+          "description": "Estimate (points)."
+        },
+        "order_idx": {
+          "type": "number",
+          "description": "Sort position in its column."
+        }
+      }
+    },
+    {
+      "name": "sprint.update",
+      "description": "Update a sprint item; only the params you pass change.",
+      "destructive": false,
+      "module": "sprint",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "product_id": {
+          "type": "string",
+          "description": "Product id."
+        },
+        "title": {
+          "type": "string",
+          "description": "Item title."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "backlog",
+            "doing",
+            "review",
+            "done"
+          ],
+          "description": "Board column (new items start in backlog)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "sprint": {
+          "type": "string",
+          "description": "Sprint label, e.g. 2026-W40."
+        },
+        "estimate": {
+          "type": "number",
+          "description": "Estimate (points)."
+        },
+        "order_idx": {
+          "type": "number",
+          "description": "Sort position in its column."
+        }
+      }
+    },
+    {
+      "name": "sprint.delete",
+      "description": "Delete a sprint item.",
+      "destructive": true,
+      "module": "sprint",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "experiments.list",
+      "description": "List product ideas / experiments.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "experiments",
+      "params": {
+        "product_id": {
+          "type": "string",
+          "description": "Only this product's experiments."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "experiments.get",
+      "description": "Get one experiment by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "experiments",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "experiments.create",
+      "description": "Create an experiment.",
+      "destructive": false,
+      "module": "experiments",
+      "params": {
+        "product_id": {
+          "type": "string",
+          "description": "Product id."
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Idea / experiment name."
+        },
+        "hypothesis": {
+          "type": "string",
+          "description": "Hypothesis."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "planned",
+            "running",
+            "shipped",
+            "killed"
+          ],
+          "description": "Status: planned=Idea, running=Exploring, shipped=Validated, killed=Dropped."
+        },
+        "metric": {
+          "type": "string",
+          "description": "Success metric."
+        },
+        "result": {
+          "type": "string",
+          "description": "Result."
+        },
+        "decided_at": {
+          "type": "string",
+          "description": "Decision date (YYYY-MM-DD)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        }
+      }
+    },
+    {
+      "name": "experiments.update",
+      "description": "Update an experiment; only the params you pass change.",
+      "destructive": false,
+      "module": "experiments",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "product_id": {
+          "type": "string",
+          "description": "Product id."
+        },
+        "name": {
+          "type": "string",
+          "description": "Idea / experiment name."
+        },
+        "hypothesis": {
+          "type": "string",
+          "description": "Hypothesis."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "planned",
+            "running",
+            "shipped",
+            "killed"
+          ],
+          "description": "Status: planned=Idea, running=Exploring, shipped=Validated, killed=Dropped."
+        },
+        "metric": {
+          "type": "string",
+          "description": "Success metric."
+        },
+        "result": {
+          "type": "string",
+          "description": "Result."
+        },
+        "decided_at": {
+          "type": "string",
+          "description": "Decision date (YYYY-MM-DD)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        }
+      }
+    },
+    {
+      "name": "experiments.delete",
+      "description": "Delete an experiment.",
+      "destructive": true,
+      "module": "experiments",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "cycles.list",
+      "description": "List development cycles (releases).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "cycles",
+      "params": {
+        "product_id": {
+          "type": "string",
+          "description": "Only this product's cycles."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "cycles.get",
+      "description": "Get one development cycle by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "cycles",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "cycles.create",
+      "description": "Create a development cycle.",
+      "destructive": false,
+      "module": "cycles",
+      "params": {
+        "product_id": {
+          "type": "string",
+          "description": "Product id."
+        },
+        "version": {
+          "type": "string",
+          "required": true,
+          "description": "Version, e.g. V1.4.4."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "active",
+            "released"
+          ],
+          "description": "Status (new cycles are active; released stamps the release time)."
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Due date (YYYY-MM-DD)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        }
+      }
+    },
+    {
+      "name": "cycles.update",
+      "description": "Update a development cycle; only the params you pass change.",
+      "destructive": false,
+      "module": "cycles",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "product_id": {
+          "type": "string",
+          "description": "Product id."
+        },
+        "version": {
+          "type": "string",
+          "description": "Version, e.g. V1.4.4."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "active",
+            "released"
+          ],
+          "description": "Status (new cycles are active; released stamps the release time)."
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Due date (YYYY-MM-DD)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        }
+      }
+    },
+    {
+      "name": "cycles.delete",
+      "description": "Delete a development cycle.",
+      "destructive": true,
+      "module": "cycles",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "cycles.check",
+      "description": "Tick or untick one release-checklist step of a development cycle.",
+      "destructive": false,
+      "module": "cycles",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "step": {
+          "type": "string",
+          "required": true,
+          "description": "Step id (s1, s2, ...) or its exact title."
+        },
+        "done": {
+          "type": "boolean",
+          "required": true,
+          "description": "true to tick, false to untick."
+        }
+      }
+    },
+    {
+      "name": "cycle-items.list",
+      "description": "List development cycle items (features, tickets, bugs).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "cycle-items",
+      "params": {
+        "cycle_id": {
+          "type": "string",
+          "description": "Only this cycle's items."
+        },
+        "assignee": {
+          "type": "string",
+          "description": "Only items assigned to this username."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "cycle-items.get",
+      "description": "Get one cycle item by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "cycle-items",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "cycle-items.create",
+      "description": "Create a cycle item.",
+      "destructive": false,
+      "module": "cycle-items",
+      "params": {
+        "cycle_id": {
+          "type": "string",
+          "required": true,
+          "description": "Development cycle id."
+        },
+        "product_id": {
+          "type": "string",
+          "description": "Product id."
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Item title."
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "feature",
+            "ticket",
+            "bug"
+          ],
+          "description": "Kind."
+        },
+        "priority": {
+          "type": "enum",
+          "values": [
+            "high",
+            "medium",
+            "low",
+            "hold"
+          ],
+          "description": "Priority (hold = on hold)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "todo",
+            "in_progress",
+            "review",
+            "done"
+          ],
+          "description": "Status."
+        },
+        "assignee": {
+          "type": "string",
+          "description": "App username of the person assigned (the Assignee dropdown lists them); empty to unassign."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        },
+        "order_idx": {
+          "type": "number",
+          "description": "Sort position."
+        }
+      }
+    },
+    {
+      "name": "cycle-items.update",
+      "description": "Update a cycle item; only the params you pass change.",
+      "destructive": false,
+      "module": "cycle-items",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "cycle_id": {
+          "type": "string",
+          "description": "Development cycle id."
+        },
+        "product_id": {
+          "type": "string",
+          "description": "Product id."
+        },
+        "title": {
+          "type": "string",
+          "description": "Item title."
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "feature",
+            "ticket",
+            "bug"
+          ],
+          "description": "Kind."
+        },
+        "priority": {
+          "type": "enum",
+          "values": [
+            "high",
+            "medium",
+            "low",
+            "hold"
+          ],
+          "description": "Priority (hold = on hold)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "todo",
+            "in_progress",
+            "review",
+            "done"
+          ],
+          "description": "Status."
+        },
+        "assignee": {
+          "type": "string",
+          "description": "App username of the person assigned (the Assignee dropdown lists them); empty to unassign."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        },
+        "order_idx": {
+          "type": "number",
+          "description": "Sort position."
+        }
+      }
+    },
+    {
+      "name": "cycle-items.delete",
+      "description": "Delete a cycle item.",
+      "destructive": true,
+      "module": "cycle-items",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "github.overview",
+      "description": "A product's GitHub repo: description, stars, forks, open issues, README.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "github",
+      "params": {
+        "product_id": {
+          "type": "string",
+          "required": true,
+          "description": "Product id."
+        }
+      }
+    },
+    {
+      "name": "github.issues",
+      "description": "A product's open and recently closed GitHub issues.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "github",
+      "params": {
+        "product_id": {
+          "type": "string",
+          "required": true,
+          "description": "Product id."
+        }
+      }
+    },
+    {
+      "name": "github.pulls",
+      "description": "A product's open and recently closed GitHub pull requests.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "github",
+      "params": {
+        "product_id": {
+          "type": "string",
+          "required": true,
+          "description": "Product id."
+        }
+      }
+    },
+    {
+      "name": "github.issue-state",
+      "description": "Close or reopen a GitHub issue of a product's repo.",
+      "destructive": false,
+      "module": "github",
+      "params": {
+        "product_id": {
+          "type": "string",
+          "required": true,
+          "description": "Product id."
+        },
+        "number": {
+          "type": "number",
+          "required": true,
+          "description": "Issue number."
+        },
+        "state": {
+          "type": "enum",
+          "values": [
+            "open",
+            "closed"
+          ],
+          "required": true,
+          "description": "New state."
+        }
+      }
+    },
+    {
+      "name": "content.list",
+      "description": "List content items (Growth pipeline).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "content",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "content.get",
+      "description": "Get one content item by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "content",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "content.create",
+      "description": "Create a content item.",
+      "destructive": false,
+      "module": "content",
+      "params": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Title."
+        },
+        "channel": {
+          "type": "enum",
+          "values": [
+            "blog",
+            "x",
+            "linkedin",
+            "youtube",
+            "newsletter",
+            "other"
+          ],
+          "description": "Channel (default blog)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idea",
+            "brief",
+            "draft",
+            "review",
+            "scheduled",
+            "published"
+          ],
+          "description": "Pipeline status (new items are ideas)."
+        },
+        "publish_date": {
+          "type": "string",
+          "description": "Publish date (YYYY-MM-DD)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "url": {
+          "type": "string",
+          "description": "Published URL."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Summary."
+        },
+        "body": {
+          "type": "string",
+          "description": "Body text (markdown)."
+        },
+        "body_file": {
+          "type": "string",
+          "description": "Absolute path to a local file holding the body (for long text)."
+        },
+        "parent_id": {
+          "type": "string",
+          "description": "Parent content id (for repurposed pieces)."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where it came from."
+        }
+      }
+    },
+    {
+      "name": "content.update",
+      "description": "Update a content item; only the params you pass change.",
+      "destructive": false,
+      "module": "content",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title."
+        },
+        "channel": {
+          "type": "enum",
+          "values": [
+            "blog",
+            "x",
+            "linkedin",
+            "youtube",
+            "newsletter",
+            "other"
+          ],
+          "description": "Channel (default blog)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idea",
+            "brief",
+            "draft",
+            "review",
+            "scheduled",
+            "published"
+          ],
+          "description": "Pipeline status (new items are ideas)."
+        },
+        "publish_date": {
+          "type": "string",
+          "description": "Publish date (YYYY-MM-DD)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "url": {
+          "type": "string",
+          "description": "Published URL."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Summary."
+        },
+        "body": {
+          "type": "string",
+          "description": "Body text (markdown)."
+        },
+        "body_file": {
+          "type": "string",
+          "description": "Absolute path to a local file holding the body (for long text)."
+        },
+        "parent_id": {
+          "type": "string",
+          "description": "Parent content id (for repurposed pieces)."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where it came from."
+        }
+      }
+    },
+    {
+      "name": "content.delete",
+      "description": "Delete a content item.",
+      "destructive": true,
+      "module": "content",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "content.repurpose",
+      "description": "Draft channel versions of a content item with the AI (one new draft per channel).",
+      "destructive": false,
+      "module": "content",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "channels": {
+          "type": "string",
+          "required": true,
+          "description": "Comma-separated channels: blog, x, linkedin, youtube, newsletter, other."
+        }
+      }
+    },
+    {
+      "name": "research.list",
+      "description": "List research pipelines (topics) with their latest run.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "research",
+      "params": {}
+    },
+    {
+      "name": "research.create",
+      "description": "Create a research pipeline.",
+      "destructive": false,
+      "module": "research",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Topic name."
+        },
+        "keywords": {
+          "type": "string",
+          "description": "Comma-separated keywords."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes / angle."
+        }
+      }
+    },
+    {
+      "name": "research.update",
+      "description": "Update a research pipeline; only the params you pass change.",
+      "destructive": false,
+      "module": "research",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Topic name."
+        },
+        "keywords": {
+          "type": "string",
+          "description": "Comma-separated keywords."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes / angle."
+        }
+      }
+    },
+    {
+      "name": "research.delete",
+      "description": "Delete a research pipeline and all its reports.",
+      "destructive": true,
+      "module": "research",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "research.run",
+      "description": "Run a research pipeline now (collects sources, writes a report; takes a while).",
+      "destructive": false,
+      "module": "research",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "research.runs",
+      "description": "List a research pipeline's runs (newest first).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "research",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "research.report",
+      "description": "Get one research run with its full report.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "research",
+      "params": {
+        "run_id": {
+          "type": "string",
+          "required": true,
+          "description": "Research run id."
+        }
+      }
+    },
+    {
+      "name": "research.promote",
+      "description": "Turn a finished research report into a content idea.",
+      "destructive": false,
+      "module": "research",
+      "params": {
+        "run_id": {
+          "type": "string",
+          "required": true,
+          "description": "Research run id."
+        },
+        "title": {
+          "type": "string",
+          "description": "Content title."
+        },
+        "channel": {
+          "type": "enum",
+          "values": [
+            "blog",
+            "x",
+            "linkedin",
+            "youtube",
+            "newsletter",
+            "other"
+          ],
+          "description": "Channel (default blog)."
+        }
+      }
+    },
+    {
+      "name": "sns.list",
+      "description": "Social accounts (Facebook, LinkedIn, YouTube, X, Discord, TikTok) with metrics and 90-day follower history.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "sns",
+      "params": {}
+    },
+    {
+      "name": "sns.update",
+      "description": "Edit a social account's profile or hand-entered metrics; only the params you pass change.",
+      "destructive": false,
+      "module": "sns",
+      "params": {
+        "platform": {
+          "type": "enum",
+          "values": [
+            "facebook",
+            "linkedin",
+            "youtube",
+            "x",
+            "discord",
+            "tiktok"
+          ],
+          "required": true,
+          "description": "Which account."
+        },
+        "handle": {
+          "type": "string",
+          "description": "Handle."
+        },
+        "url": {
+          "type": "string",
+          "description": "Profile URL."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        },
+        "followers": {
+          "type": "number",
+          "description": "Followers."
+        },
+        "posts": {
+          "type": "number",
+          "description": "Number of posts."
+        },
+        "views": {
+          "type": "number",
+          "description": "Total views."
+        },
+        "last_post_at": {
+          "type": "string",
+          "description": "Last post date (YYYY-MM-DD)."
+        },
+        "last_post_title": {
+          "type": "string",
+          "description": "Last post title."
+        },
+        "last_post_url": {
+          "type": "string",
+          "description": "Last post URL."
+        }
+      }
+    },
+    {
+      "name": "sns.sync",
+      "description": "Refresh the social metrics that sync automatically (YouTube, Discord, LinkedIn).",
+      "destructive": false,
+      "module": "sns",
+      "params": {}
+    },
+    {
+      "name": "todo.list",
+      "description": "List operations todo list tasks.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "todo",
+      "params": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "todo",
+            "doing",
+            "review",
+            "done"
+          ],
+          "description": "Only tasks in this column."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "todo.get",
+      "description": "Get one task by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "todo",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "todo.create",
+      "description": "Create a task.",
+      "destructive": false,
+      "module": "todo",
+      "params": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Task."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "todo",
+            "doing",
+            "review",
+            "done"
+          ],
+          "description": "Board column (new tasks start in todo)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "priority": {
+          "type": "enum",
+          "values": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "description": "Priority (default medium)."
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Due date (YYYY-MM-DD)."
+        },
+        "order_idx": {
+          "type": "number",
+          "description": "Sort position in its column."
+        }
+      }
+    },
+    {
+      "name": "todo.update",
+      "description": "Update a task; only the params you pass change.",
+      "destructive": false,
+      "module": "todo",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Task."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "todo",
+            "doing",
+            "review",
+            "done"
+          ],
+          "description": "Board column (new tasks start in todo)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "priority": {
+          "type": "enum",
+          "values": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "description": "Priority (default medium)."
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Due date (YYYY-MM-DD)."
+        },
+        "order_idx": {
+          "type": "number",
+          "description": "Sort position in its column."
+        }
+      }
+    },
+    {
+      "name": "todo.delete",
+      "description": "Delete a task.",
+      "destructive": true,
+      "module": "todo",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "compliance.list",
+      "description": "List compliance items.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "compliance",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "compliance.get",
+      "description": "Get one compliance item by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "compliance",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "compliance.create",
+      "description": "Create a compliance item.",
+      "destructive": false,
+      "module": "compliance",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Item."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category (free text, e.g. security, privacy, legal, vendor)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "todo",
+            "in_progress",
+            "done",
+            "blocked",
+            "na"
+          ],
+          "description": "Status."
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Due date (YYYY-MM-DD)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        }
+      }
+    },
+    {
+      "name": "compliance.update",
+      "description": "Update a compliance item; only the params you pass change.",
+      "destructive": false,
+      "module": "compliance",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Item."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category (free text, e.g. security, privacy, legal, vendor)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "todo",
+            "in_progress",
+            "done",
+            "blocked",
+            "na"
+          ],
+          "description": "Status."
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Due date (YYYY-MM-DD)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        }
+      }
+    },
+    {
+      "name": "compliance.delete",
+      "description": "Delete a compliance item.",
+      "destructive": true,
+      "module": "compliance",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "support.list",
+      "description": "List support tickets.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "support",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "support.get",
+      "description": "Get one support ticket by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "support",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "support.create",
+      "description": "Open a support ticket.",
+      "destructive": false,
+      "module": "support",
+      "params": {
+        "problem": {
+          "type": "string",
+          "required": true,
+          "description": "Problem description."
+        },
+        "account_id": {
+          "type": "string",
+          "description": "Customer account id."
+        },
+        "product": {
+          "type": "string",
+          "description": "Product."
+        },
+        "reported_date": {
+          "type": "string",
+          "description": "Reported date (YYYY-MM-DD)."
+        },
+        "priority": {
+          "type": "enum",
+          "values": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "description": "Priority (default P2)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "open",
+            "in_progress",
+            "waiting",
+            "closed"
+          ],
+          "description": "Status (new tickets are open)."
+        },
+        "next_action": {
+          "type": "string",
+          "description": "Next action."
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Due date (YYYY-MM-DD)."
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Resolution."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where it was reported."
+        }
+      }
+    },
+    {
+      "name": "support.update",
+      "description": "Update a support ticket; only the params you pass change.",
+      "destructive": false,
+      "module": "support",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "problem": {
+          "type": "string",
+          "description": "Problem description."
+        },
+        "account_id": {
+          "type": "string",
+          "description": "Customer account id."
+        },
+        "product": {
+          "type": "string",
+          "description": "Product."
+        },
+        "reported_date": {
+          "type": "string",
+          "description": "Reported date (YYYY-MM-DD)."
+        },
+        "priority": {
+          "type": "enum",
+          "values": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "description": "Priority (default P2)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "open",
+            "in_progress",
+            "waiting",
+            "closed"
+          ],
+          "description": "Status (new tickets are open)."
+        },
+        "next_action": {
+          "type": "string",
+          "description": "Next action."
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Due date (YYYY-MM-DD)."
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Resolution."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where it was reported."
+        },
+        "evidence_date": {
+          "type": "string",
+          "description": "Evidence date (YYYY-MM-DD)."
+        }
+      }
+    },
+    {
+      "name": "support.delete",
+      "description": "Delete a support ticket (also from the workbook).",
+      "destructive": true,
+      "module": "support",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "dataroom.list",
+      "description": "List the Google Drive data room files (last synced copy).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "dataroom",
+      "params": {}
+    },
+    {
+      "name": "dataroom.sync",
+      "description": "Re-read the Google Drive data room folder now.",
+      "destructive": false,
+      "module": "dataroom",
+      "params": {}
+    },
+    {
+      "name": "metrics.dashboard",
+      "description": "Company KPIs (Operations > Metrics / KPIs), live: Stripe MRR and customers by month, cash and runway, GitHub stars per product repo…",
+      "destructive": false,
+      "readOnly": true,
+      "module": "metrics",
+      "params": {
+        "days": {
+          "type": "number",
+          "description": "Range in days for the charts' series (default 90; 0 = all history)."
+        }
+      }
+    },
+    {
+      "name": "metrics.refresh",
+      "description": "Re-sync the metric sources now (Stripe revenue, social accounts, GitHub stars, the metrics snapshot with PostHog) and return the fresh…",
+      "destructive": false,
+      "module": "metrics",
+      "params": {
+        "days": {
+          "type": "number",
+          "description": "Range in days for the charts' series (default 90; 0 = all history)."
+        }
+      }
+    },
+    {
+      "name": "meetings.list",
+      "description": "List meeting notes (Operations > Meetings), newest meeting date first: name, title, date, participants, purpose and a body excerpt.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "meetings",
+      "params": {
+        "search": {
+          "type": "string",
+          "description": "Only meetings whose title, participants, purpose or body contain this text."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "meetings.get",
+      "description": "Read one meeting note: title, date, timezone, participants, purpose, source and the markdown body (its sections).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "meetings",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Meeting file name, e.g. 2026-10-20-founder-meeting.md (from meetings.list)."
+        }
+      }
+    },
+    {
+      "name": "meetings.create",
+      "description": "Create a meeting note in the company repo (operations/meetings/<date>-<title>.md, the repo's meeting record format).",
+      "destructive": false,
+      "module": "meetings",
+      "params": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Meeting title."
+        },
+        "date": {
+          "type": "string",
+          "required": true,
+          "description": "Meeting date (YYYY-MM-DD)."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "Timezone label written after the date, e.g. JST (default JST)."
+        },
+        "participants": {
+          "type": "string",
+          "description": "Participants, comma-separated, e.g. \"Koyuki, Tham\"."
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Purpose of the meeting, one line."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source notes or recording link, one line."
+        },
+        "content": {
+          "type": "string",
+          "description": "Markdown body (the sections), inline. For long text use content_file."
+        },
+        "content_file": {
+          "type": "string",
+          "description": "Absolute path to a local UTF-8 file holding the markdown (use instead of content for long text)."
+        }
+      }
+    },
+    {
+      "name": "meetings.update",
+      "description": "Edit a meeting note; only the params you pass change.",
+      "destructive": false,
+      "module": "meetings",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Meeting file name, e.g. 2026-10-20-founder-meeting.md (from meetings.list)."
+        },
+        "title": {
+          "type": "string",
+          "description": "New title."
+        },
+        "date": {
+          "type": "string",
+          "description": "Meeting date (YYYY-MM-DD)."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "Timezone label written after the date, e.g. JST (default JST)."
+        },
+        "participants": {
+          "type": "string",
+          "description": "Participants, comma-separated, e.g. \"Koyuki, Tham\"."
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Purpose of the meeting, one line."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source notes or recording link, one line."
+        },
+        "content": {
+          "type": "string",
+          "description": "Replace the body (the sections) with this markdown."
+        },
+        "content_file": {
+          "type": "string",
+          "description": "Absolute path to a local UTF-8 file holding the markdown (use instead of content for long text)."
+        },
+        "append": {
+          "type": "boolean",
+          "description": "Add content to the end of the body instead of replacing it."
+        }
+      }
+    },
+    {
+      "name": "meetings.delete",
+      "description": "Delete a meeting note from the company repo.",
+      "destructive": true,
+      "module": "meetings",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Meeting file name, e.g. 2026-10-20-founder-meeting.md (from meetings.list)."
+        }
+      }
+    },
+    {
+      "name": "cashflow.list",
+      "description": "List cash-flow ledger entries, newest first.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "cashflow",
+      "params": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "income",
+            "expense"
+          ],
+          "description": "Only income or only expense."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "cashflow.get",
+      "description": "Get one cash-flow entry by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "cashflow",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "cashflow.summary",
+      "description": "12-month cash-flow rollup: cash now, average burn, runway, per-month series.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "cashflow",
+      "params": {
+        "currency": {
+          "type": "enum",
+          "values": [
+            "usd",
+            "jpy"
+          ],
+          "description": "Currency to total in (default usd)."
+        }
+      }
+    },
+    {
+      "name": "cashflow.create",
+      "description": "Record a cash-flow entry (keeps USD and JPY amounts in sync).",
+      "destructive": false,
+      "module": "cashflow",
+      "params": {
+        "occurred_at": {
+          "type": "string",
+          "required": true,
+          "description": "Date (YYYY-MM-DD)."
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "income",
+            "expense"
+          ],
+          "required": true,
+          "description": "Income or expense."
+        },
+        "amount": {
+          "type": "number",
+          "required": true,
+          "description": "Amount, in the given currency."
+        },
+        "currency": {
+          "type": "enum",
+          "values": [
+            "USD",
+            "JPY"
+          ],
+          "description": "Currency of amount (default USD; JPY is converted to USD at the current rate)."
+        },
+        "category": {
+          "type": "enum",
+          "values": [
+            "revenue",
+            "investment",
+            "refund",
+            "salary",
+            "llm",
+            "saas",
+            "marketing",
+            "infra",
+            "contractor",
+            "office",
+            "taxes",
+            "reimbursement",
+            "other"
+          ],
+          "description": "Category. Income: revenue, investment, refund, other. Expense: salary, llm, saas, marketing, infra, contractor, office, taxes, reimbursement, other."
+        },
+        "description": {
+          "type": "string",
+          "description": "What it was."
+        }
+      }
+    },
+    {
+      "name": "cashflow.update",
+      "description": "Update a cash-flow entry; only the params you pass change.",
+      "destructive": false,
+      "module": "cashflow",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "occurred_at": {
+          "type": "string",
+          "description": "Date (YYYY-MM-DD)."
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "income",
+            "expense"
+          ],
+          "description": "Income or expense."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount, in the given currency."
+        },
+        "currency": {
+          "type": "enum",
+          "values": [
+            "USD",
+            "JPY"
+          ],
+          "description": "Currency of amount (default USD; JPY is converted to USD at the current rate)."
+        },
+        "category": {
+          "type": "enum",
+          "values": [
+            "revenue",
+            "investment",
+            "refund",
+            "salary",
+            "llm",
+            "saas",
+            "marketing",
+            "infra",
+            "contractor",
+            "office",
+            "taxes",
+            "reimbursement",
+            "other"
+          ],
+          "description": "Category. Income: revenue, investment, refund, other. Expense: salary, llm, saas, marketing, infra, contractor, office, taxes, reimbursement, other."
+        },
+        "description": {
+          "type": "string",
+          "description": "What it was."
+        }
+      }
+    },
+    {
+      "name": "cashflow.delete",
+      "description": "Delete a cash-flow entry.",
+      "destructive": true,
+      "module": "cashflow",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "revenue.list",
+      "description": "Monthly revenue snapshots (MRR, ARR, customers) from Stripe.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "revenue",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "revenue.sync",
+      "description": "Recompute this month's MRR/ARR from Stripe now.",
+      "destructive": false,
+      "module": "revenue",
+      "params": {}
+    },
+    {
+      "name": "accounts.list",
+      "description": "List monthly account snapshots (cash balance, burn).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "accounts",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "accounts.get",
+      "description": "Get one account snapshot by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "accounts",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "accounts.create",
+      "description": "Create an account snapshot.",
+      "destructive": false,
+      "module": "accounts",
+      "params": {
+        "period_month": {
+          "type": "string",
+          "required": true,
+          "description": "Month (YYYY-MM)."
+        },
+        "cash_balance": {
+          "type": "number",
+          "description": "Cash balance (USD)."
+        },
+        "monthly_burn": {
+          "type": "number",
+          "description": "Monthly burn (USD)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        }
+      }
+    },
+    {
+      "name": "accounts.update",
+      "description": "Update an account snapshot; only the params you pass change.",
+      "destructive": false,
+      "module": "accounts",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "period_month": {
+          "type": "string",
+          "description": "Month (YYYY-MM)."
+        },
+        "cash_balance": {
+          "type": "number",
+          "description": "Cash balance (USD)."
+        },
+        "monthly_burn": {
+          "type": "number",
+          "description": "Monthly burn (USD)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        }
+      }
+    },
+    {
+      "name": "accounts.delete",
+      "description": "Delete an account snapshot.",
+      "destructive": true,
+      "module": "accounts",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "llm-costs.list",
+      "description": "List LLM cost entries.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "llm-costs",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "llm-costs.get",
+      "description": "Get one LLM cost entry by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "llm-costs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "llm-costs.create",
+      "description": "Create a LLM cost entry.",
+      "destructive": false,
+      "module": "llm-costs",
+      "params": {
+        "period_month": {
+          "type": "string",
+          "required": true,
+          "description": "Month (YYYY-MM)."
+        },
+        "vendor": {
+          "type": "string",
+          "description": "Vendor."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model."
+        },
+        "cost": {
+          "type": "number",
+          "description": "Cost (USD)."
+        },
+        "tokens": {
+          "type": "number",
+          "description": "Tokens."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        }
+      }
+    },
+    {
+      "name": "llm-costs.update",
+      "description": "Update a LLM cost entry; only the params you pass change.",
+      "destructive": false,
+      "module": "llm-costs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "period_month": {
+          "type": "string",
+          "description": "Month (YYYY-MM)."
+        },
+        "vendor": {
+          "type": "string",
+          "description": "Vendor."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model."
+        },
+        "cost": {
+          "type": "number",
+          "description": "Cost (USD)."
+        },
+        "tokens": {
+          "type": "number",
+          "description": "Tokens."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        }
+      }
+    },
+    {
+      "name": "llm-costs.delete",
+      "description": "Delete a LLM cost entry.",
+      "destructive": true,
+      "module": "llm-costs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "invoices.list",
+      "description": "List invoices.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "invoices",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "invoices.get",
+      "description": "Get one invoice by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "invoices",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "invoices.create",
+      "description": "Create an invoice.",
+      "destructive": false,
+      "module": "invoices",
+      "params": {
+        "counterparty": {
+          "type": "string",
+          "required": true,
+          "description": "Customer / vendor."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount."
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Due date (YYYY-MM-DD)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "open",
+            "sent",
+            "paid",
+            "overdue",
+            "void"
+          ],
+          "description": "Status (default open)."
+        },
+        "invoice_number": {
+          "type": "string",
+          "description": "Invoice number."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        }
+      }
+    },
+    {
+      "name": "invoices.update",
+      "description": "Update an invoice; only the params you pass change.",
+      "destructive": false,
+      "module": "invoices",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "counterparty": {
+          "type": "string",
+          "description": "Customer / vendor."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount."
+        },
+        "due_date": {
+          "type": "string",
+          "description": "Due date (YYYY-MM-DD)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "open",
+            "sent",
+            "paid",
+            "overdue",
+            "void"
+          ],
+          "description": "Status (default open)."
+        },
+        "invoice_number": {
+          "type": "string",
+          "description": "Invoice number."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        }
+      }
+    },
+    {
+      "name": "invoices.delete",
+      "description": "Delete an invoice.",
+      "destructive": true,
+      "module": "invoices",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "investor-updates.list",
+      "description": "List investor updates.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "investor-updates",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "investor-updates.get",
+      "description": "Get one investor update by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "investor-updates",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "investor-updates.create",
+      "description": "Create an investor update.",
+      "destructive": false,
+      "module": "investor-updates",
+      "params": {
+        "period_month": {
+          "type": "string",
+          "required": true,
+          "description": "Month (YYYY-MM)."
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Title."
+        },
+        "draft_md": {
+          "type": "string",
+          "description": "Draft (markdown)."
+        },
+        "highlights": {
+          "type": "string",
+          "description": "Highlights."
+        },
+        "asks": {
+          "type": "string",
+          "description": "Asks."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "draft",
+            "sent"
+          ],
+          "description": "Status (default draft)."
+        },
+        "sent_at": {
+          "type": "string",
+          "description": "Sent date (YYYY-MM-DD)."
+        }
+      }
+    },
+    {
+      "name": "investor-updates.update",
+      "description": "Update an investor update; only the params you pass change.",
+      "destructive": false,
+      "module": "investor-updates",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "period_month": {
+          "type": "string",
+          "description": "Month (YYYY-MM)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title."
+        },
+        "draft_md": {
+          "type": "string",
+          "description": "Draft (markdown)."
+        },
+        "highlights": {
+          "type": "string",
+          "description": "Highlights."
+        },
+        "asks": {
+          "type": "string",
+          "description": "Asks."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "draft",
+            "sent"
+          ],
+          "description": "Status (default draft)."
+        },
+        "sent_at": {
+          "type": "string",
+          "description": "Sent date (YYYY-MM-DD)."
+        }
+      }
+    },
+    {
+      "name": "investor-updates.delete",
+      "description": "Delete an investor update.",
+      "destructive": true,
+      "module": "investor-updates",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "reimbursements.list",
+      "description": "List reimbursement claims (app-submitted and from the company repo).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "reimbursements",
+      "params": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "pending",
+            "submitted",
+            "approved",
+            "rejected",
+            "paid"
+          ],
+          "description": "Only claims with this status."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "reimbursements.submit",
+      "description": "Submit a reimbursement claim.",
+      "destructive": false,
+      "module": "reimbursements",
+      "params": {
+        "purpose": {
+          "type": "string",
+          "required": true,
+          "description": "What it was for."
+        },
+        "total": {
+          "type": "number",
+          "required": true,
+          "description": "Amount."
+        },
+        "currency": {
+          "type": "enum",
+          "values": [
+            "USD",
+            "JPY"
+          ],
+          "description": "Currency (default JPY)."
+        },
+        "employee": {
+          "type": "string",
+          "description": "Who paid (defaults to the caller)."
+        },
+        "department": {
+          "type": "string",
+          "description": "Department."
+        },
+        "submitted": {
+          "type": "string",
+          "description": "Submitted date (default today) (YYYY-MM-DD)."
+        },
+        "period": {
+          "type": "string",
+          "description": "Period it covers."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        },
+        "receipt_paths": {
+          "type": "string",
+          "description": "Comma-separated absolute paths of local receipt files (images/PDF) to upload and attach, up to 5."
+        }
+      }
+    },
+    {
+      "name": "reimbursements.decide",
+      "description": "Approve or reject a reimbursement claim (admin).",
+      "destructive": false,
+      "module": "reimbursements",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "decision": {
+          "type": "enum",
+          "values": [
+            "approved",
+            "rejected"
+          ],
+          "required": true,
+          "description": "Decision."
+        },
+        "note": {
+          "type": "string",
+          "description": "Decision note."
+        }
+      }
+    },
+    {
+      "name": "reimbursements.delete",
+      "description": "Delete an app-submitted claim (and its cash-flow entry).",
+      "destructive": true,
+      "module": "reimbursements",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "captable.list",
+      "description": "Cap table entries (read-only mirror of the company repo).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "captable",
+      "params": {}
+    },
+    {
+      "name": "payroll.list",
+      "description": "Payroll entries (read-only mirror of the company repo).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "payroll",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "plan.list",
+      "description": "Financial plan months and assumptions (read-only mirror of the company repo).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "plan",
+      "params": {}
+    },
+    {
+      "name": "crm.list",
+      "description": "List relationship (CRM) records.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "crm",
+      "params": {
+        "track": {
+          "type": "enum",
+          "values": [
+            "01-investors-seed-us",
+            "02-leads-craftbot-live",
+            "03-developers-oss",
+            "04-creators-commission",
+            "05-collaborators-reach",
+            "06-enterprise-direct"
+          ],
+          "description": "Only this CRM track."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "crm.get",
+      "description": "Get one relationship record.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "crm",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "crm.create",
+      "description": "Add a relationship to a CRM track.",
+      "destructive": false,
+      "module": "crm",
+      "params": {
+        "track": {
+          "type": "enum",
+          "values": [
+            "01-investors-seed-us",
+            "02-leads-craftbot-live",
+            "03-developers-oss",
+            "04-creators-commission",
+            "05-collaborators-reach",
+            "06-enterprise-direct"
+          ],
+          "required": true,
+          "description": "CRM track."
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Person or company name."
+        },
+        "organization": {
+          "type": "string",
+          "description": "Organization."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role."
+        },
+        "market": {
+          "type": "string",
+          "description": "Market."
+        },
+        "source_url": {
+          "type": "string",
+          "description": "Source URL."
+        },
+        "why_fit": {
+          "type": "string",
+          "description": "Why they fit."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "Researching",
+            "Verified",
+            "Contacted",
+            "Replied",
+            "Qualified",
+            "Accepted",
+            "Declined"
+          ],
+          "description": "Status."
+        },
+        "priority": {
+          "type": "enum",
+          "values": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "description": "Priority."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "contact_path": {
+          "type": "string",
+          "description": "How to reach them."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        },
+        "last_contact": {
+          "type": "string",
+          "description": "Last contact (YYYY-MM-DD)."
+        },
+        "outcome": {
+          "type": "string",
+          "description": "Outcome."
+        },
+        "next_action": {
+          "type": "string",
+          "description": "Next action."
+        },
+        "next_action_date": {
+          "type": "string",
+          "description": "Next action date (YYYY-MM-DD)."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email."
+        },
+        "do_not_contact": {
+          "type": "string",
+          "description": "Do-not-contact flag/reason."
+        },
+        "allow_duplicate": {
+          "type": "boolean",
+          "description": "Create even if it looks like a duplicate."
+        }
+      }
+    },
+    {
+      "name": "crm.update",
+      "description": "Update a relationship record; only the params you pass change.",
+      "destructive": false,
+      "module": "crm",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "Researching",
+            "Verified",
+            "Contacted",
+            "Replied",
+            "Qualified",
+            "Accepted",
+            "Declined"
+          ],
+          "description": "Status."
+        },
+        "priority": {
+          "type": "enum",
+          "values": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "description": "Priority."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "contact_path": {
+          "type": "string",
+          "description": "How to reach them."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes."
+        },
+        "last_contact": {
+          "type": "string",
+          "description": "Last contact (YYYY-MM-DD)."
+        },
+        "outcome": {
+          "type": "string",
+          "description": "Outcome."
+        },
+        "next_action": {
+          "type": "string",
+          "description": "Next action."
+        },
+        "next_action_date": {
+          "type": "string",
+          "description": "Next action date (YYYY-MM-DD)."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email."
+        },
+        "do_not_contact": {
+          "type": "string",
+          "description": "Do-not-contact flag/reason."
+        }
+      }
+    },
+    {
+      "name": "crm.pipeline",
+      "description": "Per-track funnel and pipeline summary.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "crm",
+      "params": {}
+    },
+    {
+      "name": "crm.import",
+      "description": "Re-import every CRM/finance workbook from the company repo into the app.",
+      "destructive": false,
+      "module": "crm",
+      "params": {}
+    },
+    {
+      "name": "notes.list",
+      "description": "List notes/articles (Knowledge > Notes) with an excerpt each.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "notes",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "notes.get",
+      "description": "Read a note in full (markdown).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "notes",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Note file name, e.g. my-note.md (from notes.list)."
+        }
+      }
+    },
+    {
+      "name": "notes.create",
+      "description": "Create a note/article (stored in the company repo under note/).",
+      "destructive": false,
+      "module": "notes",
+      "params": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Title."
+        },
+        "content": {
+          "type": "string",
+          "description": "Markdown body, inline. For long text use content_file."
+        },
+        "content_file": {
+          "type": "string",
+          "description": "Absolute path to a local UTF-8 file holding the markdown body (use instead of content for long text)."
+        }
+      }
+    },
+    {
+      "name": "notes.update",
+      "description": "Edit a note; only the params you pass change.",
+      "destructive": false,
+      "module": "notes",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Note file name (from notes.list)."
+        },
+        "title": {
+          "type": "string",
+          "description": "New title."
+        },
+        "content": {
+          "type": "string",
+          "description": "Replace the body with this markdown."
+        },
+        "content_file": {
+          "type": "string",
+          "description": "Absolute path to a local UTF-8 file holding the markdown body (use instead of content for long text)."
+        },
+        "append": {
+          "type": "boolean",
+          "description": "Add content to the end of the body instead of replacing it."
+        }
+      }
+    },
+    {
+      "name": "notes.delete",
+      "description": "Delete a note.",
+      "destructive": true,
+      "module": "notes",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Note file name."
+        }
+      }
+    },
+    {
+      "name": "sops.list",
+      "description": "List SOPs (Knowledge > SOPs) with their category, owner, status and review dates.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "sops",
+      "params": {
+        "category": {
+          "type": "string",
+          "description": "Only this category."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "active",
+            "draft",
+            "archived"
+          ],
+          "description": "Only this status."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "sops.get",
+      "description": "Read an SOP in full (markdown).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "sops",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "SOP file name (from sops.list)."
+        }
+      }
+    },
+    {
+      "name": "sops.create",
+      "description": "Create an SOP (stored in the company repo under operations/sops/).",
+      "destructive": false,
+      "module": "sops",
+      "params": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Title."
+        },
+        "content": {
+          "type": "string",
+          "description": "Markdown body, inline. For long text use content_file."
+        },
+        "content_file": {
+          "type": "string",
+          "description": "Absolute path to a local UTF-8 file holding the markdown body (use instead of content for long text)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category (free text, e.g. Engineering, Operations, Finance)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "active",
+            "draft",
+            "archived"
+          ],
+          "description": "Status (new SOPs are draft)."
+        },
+        "last_reviewed": {
+          "type": "string",
+          "description": "Last reviewed (YYYY-MM-DD)."
+        },
+        "review_cadence_days": {
+          "type": "number",
+          "description": "Review every N days (default 90)."
+        }
+      }
+    },
+    {
+      "name": "sops.update",
+      "description": "Edit an SOP; only the params you pass change.",
+      "destructive": false,
+      "module": "sops",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "SOP file name (from sops.list)."
+        },
+        "title": {
+          "type": "string",
+          "description": "New title."
+        },
+        "content": {
+          "type": "string",
+          "description": "Replace the body with this markdown."
+        },
+        "content_file": {
+          "type": "string",
+          "description": "Absolute path to a local UTF-8 file holding the markdown body (use instead of content for long text)."
+        },
+        "append": {
+          "type": "boolean",
+          "description": "Add content to the end of the body instead of replacing it."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category (free text, e.g. Engineering, Operations, Finance)."
+        },
+        "owner": {
+          "type": "string",
+          "description": "Owner name."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "active",
+            "draft",
+            "archived"
+          ],
+          "description": "Status (new SOPs are draft)."
+        },
+        "last_reviewed": {
+          "type": "string",
+          "description": "Last reviewed (YYYY-MM-DD)."
+        },
+        "review_cadence_days": {
+          "type": "number",
+          "description": "Review every N days (default 90)."
+        }
+      }
+    },
+    {
+      "name": "sops.delete",
+      "description": "Delete an SOP.",
+      "destructive": true,
+      "module": "sops",
+      "params": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "SOP file name."
+        }
+      }
+    },
+    {
+      "name": "repo.list",
+      "description": "List a folder of the company repo (Knowledge > Repo).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "repo",
+      "params": {
+        "dir": {
+          "type": "string",
+          "description": "Repo-relative folder (default: the repo root)."
+        }
+      }
+    },
+    {
+      "name": "repo.read",
+      "description": "Read a text file from the company repo.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "repo",
+      "params": {
+        "path": {
+          "type": "string",
+          "required": true,
+          "description": "Repo-relative file path."
+        }
+      }
+    },
+    {
+      "name": "digests.list",
+      "description": "List daily digests.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "digests",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "digests.get",
+      "description": "Get one digest by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "digests",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "digests.delete",
+      "description": "Delete a digest.",
+      "destructive": true,
+      "module": "digests",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "digests.generate",
+      "description": "Generate the daily digest from the last 24h of activity (AI when available).",
+      "destructive": false,
+      "module": "digests",
+      "params": {
+        "for_date": {
+          "type": "string",
+          "description": "Day (default today) (YYYY-MM-DD)."
+        }
+      }
+    },
+    {
+      "name": "qa.list",
+      "description": "List past Knowledge Q&A answers.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "qa",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "qa.get",
+      "description": "Get one Q&A entry by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "qa",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "qa.ask",
+      "description": "Ask the Knowledge Q&A a question (answered from recent activity; saved to the Q&A list).",
+      "destructive": false,
+      "module": "qa",
+      "params": {
+        "question": {
+          "type": "string",
+          "required": true,
+          "description": "Question."
+        }
+      }
+    },
+    {
+      "name": "qa.delete",
+      "description": "Delete a Q&A entry.",
+      "destructive": true,
+      "module": "qa",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "company-os.status",
+      "description": "Git status of the company repo copy (branch, ahead/behind, last commit, local changes).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "company-os",
+      "params": {}
+    },
+    {
+      "name": "company-os.sync",
+      "description": "Two-way sync of the company repo: commits local changes, pulls, and PUSHES to GitHub.",
+      "destructive": true,
+      "module": "company-os",
+      "params": {}
+    },
+    {
+      "name": "workflows.list",
+      "description": "List workflows.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "workflows",
+      "params": {
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "workflows.get",
+      "description": "Get one workflow by id.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "workflows",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "workflows.create",
+      "description": "Create a workflow.",
+      "destructive": false,
+      "module": "workflows",
+      "params": {
+        "key": {
+          "type": "string",
+          "required": true,
+          "description": "Unique key (snake_case)."
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Name."
+        },
+        "description": {
+          "type": "string",
+          "description": "What it does."
+        },
+        "category": {
+          "type": "enum",
+          "values": [
+            "growth",
+            "product",
+            "people",
+            "money",
+            "strategy",
+            "knowledge",
+            "general"
+          ],
+          "description": "Category."
+        },
+        "side_effects": {
+          "type": "string",
+          "description": "Side effects to know about."
+        },
+        "inline": {
+          "type": "boolean",
+          "description": "Runs in the app when triggered (true) or waits for an agent (false)."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled."
+        }
+      }
+    },
+    {
+      "name": "workflows.update",
+      "description": "Update a workflow; only the params you pass change.",
+      "destructive": false,
+      "module": "workflows",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "key": {
+          "type": "string",
+          "description": "Unique key (snake_case)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name."
+        },
+        "description": {
+          "type": "string",
+          "description": "What it does."
+        },
+        "category": {
+          "type": "enum",
+          "values": [
+            "growth",
+            "product",
+            "people",
+            "money",
+            "strategy",
+            "knowledge",
+            "general"
+          ],
+          "description": "Category."
+        },
+        "side_effects": {
+          "type": "string",
+          "description": "Side effects to know about."
+        },
+        "inline": {
+          "type": "boolean",
+          "description": "Runs in the app when triggered (true) or waits for an agent (false)."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled."
+        }
+      }
+    },
+    {
+      "name": "workflows.delete",
+      "description": "Delete a workflow.",
+      "destructive": true,
+      "module": "workflows",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "workflows.trigger",
+      "description": "Trigger a workflow.",
+      "destructive": false,
+      "module": "workflows",
+      "params": {
+        "key": {
+          "type": "string",
+          "description": "Workflow key (or pass id)."
+        },
+        "id": {
+          "type": "string",
+          "description": "Workflow id (or pass key)."
+        },
+        "input_json": {
+          "type": "string",
+          "description": "Input payload as a JSON object string."
+        },
+        "input_file": {
+          "type": "string",
+          "description": "Absolute path to a local JSON file holding the input payload (use instead of input_json)."
+        }
+      }
+    },
+    {
+      "name": "workflow-runs.list",
+      "description": "List workflow runs, newest first.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "workflow-runs",
+      "params": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "pending",
+            "running",
+            "success",
+            "error"
+          ],
+          "description": "Only runs with this status."
+        },
+        "workflow_key": {
+          "type": "string",
+          "description": "Only this workflow's runs."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "workflow-runs.get",
+      "description": "Get one workflow run.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "workflow-runs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "workflow-runs.update",
+      "description": "Report progress or the result of a workflow run (e.g.",
+      "destructive": false,
+      "module": "workflow-runs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "pending",
+            "running",
+            "success",
+            "error"
+          ],
+          "description": "Status."
+        },
+        "result_md": {
+          "type": "string",
+          "description": "Result (markdown)."
+        },
+        "error": {
+          "type": "string",
+          "description": "Error message."
+        },
+        "output_json": {
+          "type": "string",
+          "description": "Output payload as a JSON object string."
+        },
+        "output_file": {
+          "type": "string",
+          "description": "Absolute path to a local JSON file holding the output payload (use instead of output_json)."
+        }
+      }
+    },
+    {
+      "name": "workflow-runs.delete",
+      "description": "Delete a workflow run.",
+      "destructive": true,
+      "module": "workflow-runs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "loops.list",
+      "description": "List operating loops (from operations/operating-loops/*.md).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "loops",
+      "params": {}
+    },
+    {
+      "name": "loops.get",
+      "description": "Get one operating loop with its steps and instruction.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "loops",
+      "params": {
+        "key": {
+          "type": "string",
+          "required": true,
+          "description": "Loop key, e.g. loop-01-weekly-review."
+        }
+      }
+    },
+    {
+      "name": "loops.start",
+      "description": "Start a run of an active operating loop (its first step runs immediately).",
+      "destructive": false,
+      "module": "loops",
+      "params": {
+        "key": {
+          "type": "string",
+          "required": true,
+          "description": "Loop key."
+        },
+        "scope": {
+          "type": "string",
+          "description": "Run scope (default full)."
+        }
+      }
+    },
+    {
+      "name": "loops.create",
+      "description": "Create a new operating loop (writes its markdown file, then imports it).",
+      "destructive": false,
+      "module": "loops",
+      "params": {
+        "spec_json": {
+          "type": "string",
+          "description": "Loop spec as a JSON object string: {name, agent, activation, activation_condition, cadence:[{weekday|daily|monthly_day, time, scope}], state:[paths], steps:[{id, title, kind, owner}], goal, instruction}."
+        },
+        "spec_file": {
+          "type": "string",
+          "description": "Absolute path to a local JSON file holding the loop spec (use instead of spec_json)."
+        }
+      }
+    },
+    {
+      "name": "loops.edit",
+      "description": "Replace an operating loop's spec (frontmatter); its instruction body is kept.",
+      "destructive": false,
+      "module": "loops",
+      "params": {
+        "key": {
+          "type": "string",
+          "required": true,
+          "description": "Loop key."
+        },
+        "spec_json": {
+          "type": "string",
+          "description": "Loop spec as a JSON object string: {name, agent, activation, activation_condition, cadence:[{weekday|daily|monthly_day, time, scope}], state:[paths], steps:[{id, title, kind, owner}], goal, instruction}."
+        },
+        "spec_file": {
+          "type": "string",
+          "description": "Absolute path to a local JSON file holding the loop spec (use instead of spec_json)."
+        }
+      }
+    },
+    {
+      "name": "loop-runs.list",
+      "description": "List operating loop runs, newest first.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "loop-runs",
+      "params": {
+        "status": {
+          "type": "string",
+          "description": "Only runs with this status."
+        },
+        "loop_key": {
+          "type": "string",
+          "description": "Only this loop's runs."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "loop-runs.get",
+      "description": "Get one loop run with its step states and pending approvals.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "loop-runs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "loop-runs.advance",
+      "description": "Execute the next step of a loop run now.",
+      "destructive": false,
+      "module": "loop-runs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "loop-runs.approve",
+      "description": "Record the founder's approval decisions on a loop run waiting for approval, then resume it.",
+      "destructive": false,
+      "module": "loop-runs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "approve": {
+          "type": "string",
+          "description": "Comma-separated approval item ids to approve."
+        },
+        "reject": {
+          "type": "string",
+          "description": "Comma-separated approval item ids to reject."
+        },
+        "all": {
+          "type": "enum",
+          "values": [
+            "approved",
+            "rejected"
+          ],
+          "description": "Decide every undecided item this way."
+        }
+      }
+    },
+    {
+      "name": "loop-runs.cancel",
+      "description": "Cancel an active loop run.",
+      "destructive": true,
+      "module": "loop-runs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "loop-runs.delete",
+      "description": "Delete a loop run.",
+      "destructive": true,
+      "module": "loop-runs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "activity.list",
+      "description": "Activity log, newest first.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "activity",
+      "params": {
+        "kind": {
+          "type": "string",
+          "description": "Only this kind."
+        },
+        "actor": {
+          "type": "string",
+          "description": "Only this actor."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "info",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "Only this status."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Return at most this many rows."
+        }
+      }
+    },
+    {
+      "name": "activity.log",
+      "description": "Write an entry to the activity log.",
+      "destructive": false,
+      "module": "activity",
+      "params": {
+        "summary": {
+          "type": "string",
+          "required": true,
+          "description": "What happened."
+        },
+        "kind": {
+          "type": "string",
+          "description": "Kind, e.g. agent.note (default)."
+        },
+        "target": {
+          "type": "string",
+          "description": "What it concerns."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "info",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "Status (default info)."
+        }
+      }
+    },
+    {
+      "name": "activity.delete",
+      "description": "Delete an activity log entry.",
+      "destructive": true,
+      "module": "activity",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "settings.list",
+      "description": "App settings (key/value).",
+      "destructive": false,
+      "readOnly": true,
+      "module": "settings",
+      "params": {}
+    },
+    {
+      "name": "settings.set",
+      "description": "Create or update an app setting by key.",
+      "destructive": false,
+      "module": "settings",
+      "params": {
+        "key": {
+          "type": "string",
+          "required": true,
+          "description": "Setting key."
+        },
+        "value": {
+          "type": "string",
+          "required": true,
+          "description": "Value."
+        },
+        "description": {
+          "type": "string",
+          "description": "What it is for."
+        }
+      }
+    },
+    {
+      "name": "settings.delete",
+      "description": "Delete an app setting.",
+      "destructive": true,
+      "module": "settings",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        }
+      }
+    },
+    {
+      "name": "sync-jobs.list",
+      "description": "Background sync jobs with their interval, last run and last error.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "sync-jobs",
+      "params": {}
+    },
+    {
+      "name": "sync-jobs.update",
+      "description": "Enable/disable a sync job or change its interval.",
+      "destructive": false,
+      "module": "sync-jobs",
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled."
+        },
+        "interval_min": {
+          "type": "number",
+          "description": "Run every N minutes."
+        }
+      }
+    },
+    {
+      "name": "github-stars.sync",
+      "description": "Refresh the GitHub star count shown on Mission Control now.",
+      "destructive": false,
+      "module": "github-stars",
+      "params": {}
+    },
+    {
+      "name": "integrations.status",
+      "description": "Which CraftBot integrations the app can reach right now.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "integrations",
+      "params": {}
+    },
+    {
+      "name": "uploads.add",
+      "description": "Upload a local file (image, PDF, doc, sheet, zip; max 10 MB) to the app.",
+      "destructive": false,
+      "module": "uploads",
+      "params": {
+        "path": {
+          "type": "string",
+          "required": true,
+          "description": "Absolute path to the local file."
+        }
+      }
+    },
+    {
+      "name": "attachments.add",
+      "description": "Attach a local file or a link to a board card (todo, sprint, candidate, experiment, cycle, cycle item).",
+      "destructive": false,
+      "module": "attachments",
+      "params": {
+        "type": {
+          "type": "enum",
+          "values": [
+            "todo",
+            "sprint",
+            "candidates",
+            "experiments",
+            "cycles",
+            "cycle-items"
+          ],
+          "required": true,
+          "description": "Record type."
+        },
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "path": {
+          "type": "string",
+          "description": "Absolute path to a local file to upload and attach."
+        },
+        "url": {
+          "type": "string",
+          "description": "A link to attach instead of a file."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name (default: the file name)."
+        }
+      }
+    },
+    {
+      "name": "attachments.remove",
+      "description": "Remove an attachment from a board card.",
+      "destructive": false,
+      "module": "attachments",
+      "params": {
+        "type": {
+          "type": "enum",
+          "values": [
+            "todo",
+            "sprint",
+            "candidates",
+            "experiments",
+            "cycles",
+            "cycle-items"
+          ],
+          "required": true,
+          "description": "Record type."
+        },
+        "id": {
+          "type": "string",
+          "required": true,
+          "description": "Record id (from the matching list op)."
+        },
+        "url": {
+          "type": "string",
+          "required": true,
+          "description": "URL of the attachment to remove (from the record)."
+        }
+      }
+    }
+  ]
+}

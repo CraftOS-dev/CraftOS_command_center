@@ -1,0 +1,377 @@
+{
+  "id": "4094185d8f4c",
+  "name": "CraftOS Command Center",
+  "agentAppVersion": "0.1.0",
+  "adapterVersion": "0.2.0",
+  "appVersion": "1.0.0",
+  "authMode": "none",
+  "modules": [
+    {
+      "name": "mission",
+      "summary": "overview, visitors",
+      "entities": []
+    },
+    {
+      "name": "priorities",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "priorities"
+      ]
+    },
+    {
+      "name": "announcements",
+      "summary": "list, set, delete",
+      "entities": [
+        "announcements"
+      ]
+    },
+    {
+      "name": "calendar",
+      "summary": "list, create, update, delete",
+      "entities": [
+        "calendar_events"
+      ]
+    },
+    {
+      "name": "objectives",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "objectives"
+      ]
+    },
+    {
+      "name": "key-results",
+      "summary": "list, get, create, update, delete",
+      "entities": []
+    },
+    {
+      "name": "roadmap",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "roadmap_items"
+      ]
+    },
+    {
+      "name": "diagrams",
+      "summary": "list, get, create, update, delete",
+      "entities": []
+    },
+    {
+      "name": "team",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "team_members"
+      ]
+    },
+    {
+      "name": "candidates",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "candidates"
+      ]
+    },
+    {
+      "name": "products",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "products"
+      ]
+    },
+    {
+      "name": "sprint",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "sprint_items"
+      ]
+    },
+    {
+      "name": "experiments",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "experiments"
+      ]
+    },
+    {
+      "name": "cycles",
+      "summary": "list, get, create, update, delete, check",
+      "entities": []
+    },
+    {
+      "name": "cycle-items",
+      "summary": "list, get, create, update, delete",
+      "entities": []
+    },
+    {
+      "name": "github",
+      "summary": "overview, issues, pulls, issue-state",
+      "entities": [
+        "github_cache"
+      ]
+    },
+    {
+      "name": "content",
+      "summary": "list, get, create, update, delete, repurpose",
+      "entities": [
+        "content_items"
+      ]
+    },
+    {
+      "name": "research",
+      "summary": "list, create, update, delete, run, runs, report, promote",
+      "entities": [
+        "research_topics",
+        "research_runs"
+      ]
+    },
+    {
+      "name": "sns",
+      "summary": "list, update, sync",
+      "entities": [
+        "sns_accounts",
+        "sns_snapshots"
+      ]
+    },
+    {
+      "name": "todo",
+      "summary": "list, get, create, update, delete",
+      "entities": []
+    },
+    {
+      "name": "compliance",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "compliance_items"
+      ]
+    },
+    {
+      "name": "support",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "support_cases"
+      ]
+    },
+    {
+      "name": "dataroom",
+      "summary": "list, sync",
+      "entities": []
+    },
+    {
+      "name": "metrics",
+      "summary": "dashboard, refresh",
+      "entities": []
+    },
+    {
+      "name": "meetings",
+      "summary": "list, get, create, update, delete",
+      "entities": []
+    },
+    {
+      "name": "cashflow",
+      "summary": "list, get, summary, create, update, delete",
+      "entities": []
+    },
+    {
+      "name": "revenue",
+      "summary": "list, sync",
+      "entities": [
+        "revenues"
+      ]
+    },
+    {
+      "name": "accounts",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "accounts"
+      ]
+    },
+    {
+      "name": "llm-costs",
+      "summary": "list, get, create, update, delete",
+      "entities": []
+    },
+    {
+      "name": "invoices",
+      "summary": "list, get, create, update, delete",
+      "entities": [
+        "invoices"
+      ]
+    },
+    {
+      "name": "investor-updates",
+      "summary": "list, get, create, update, delete",
+      "entities": []
+    },
+    {
+      "name": "reimbursements",
+      "summary": "list, submit, decide, delete",
+      "entities": []
+    },
+    {
+      "name": "captable",
+      "summary": "list",
+      "entities": []
+    },
+    {
+      "name": "payroll",
+      "summary": "list",
+      "entities": [
+        "payroll_entries"
+      ]
+    },
+    {
+      "name": "plan",
+      "summary": "list",
+      "entities": []
+    },
+    {
+      "name": "crm",
+      "summary": "list, get, create, update, pipeline, import",
+      "entities": [
+        "crm_records"
+      ]
+    },
+    {
+      "name": "notes",
+      "summary": "list, get, create, update, delete",
+      "entities": []
+    },
+    {
+      "name": "sops",
+      "summary": "list, get, create, update, delete",
+      "entities": []
+    },
+    {
+      "name": "repo",
+      "summary": "list, read",
+      "entities": [
+        "repo_star_snapshots"
+      ]
+    },
+    {
+      "name": "digests",
+      "summary": "list, get, delete, generate",
+      "entities": []
+    },
+    {
+      "name": "qa",
+      "summary": "list, get, ask, delete",
+      "entities": []
+    },
+    {
+      "name": "company-os",
+      "summary": "status, sync",
+      "entities": []
+    },
+    {
+      "name": "workflows",
+      "summary": "list, get, create, update, delete, trigger",
+      "entities": [
+        "workflows"
+      ]
+    },
+    {
+      "name": "workflow-runs",
+      "summary": "list, get, update, delete",
+      "entities": []
+    },
+    {
+      "name": "loops",
+      "summary": "list, get, start, create, edit",
+      "entities": [
+        "loops"
+      ]
+    },
+    {
+      "name": "loop-runs",
+      "summary": "list, get, advance, approve, cancel, delete",
+      "entities": []
+    },
+    {
+      "name": "activity",
+      "summary": "list, log, delete",
+      "entities": [
+        "activity_log"
+      ]
+    },
+    {
+      "name": "settings",
+      "summary": "list, set, delete",
+      "entities": []
+    },
+    {
+      "name": "sync-jobs",
+      "summary": "list, update",
+      "entities": []
+    },
+    {
+      "name": "github-stars",
+      "summary": "sync",
+      "entities": []
+    },
+    {
+      "name": "integrations",
+      "summary": "status",
+      "entities": []
+    },
+    {
+      "name": "uploads",
+      "summary": "add",
+      "entities": [
+        "uploads"
+      ]
+    },
+    {
+      "name": "attachments",
+      "summary": "add, remove",
+      "entities": []
+    },
+    {
+      "name": "records",
+      "summary": "the app's other stored records",
+      "entities": [
+        "app_state",
+        "ui_snapshot",
+        "ui_screenshot",
+        "key_results",
+        "diagram_refs",
+        "llm_cost_entries",
+        "cash_flow_entries",
+        "investor_updates",
+        "gdrive_data_room_items",
+        "knowledge_digests",
+        "knowledge_qa",
+        "workflow_runs",
+        "app_settings",
+        "sync_jobs",
+        "integration_status_cache",
+        "memberships",
+        "invites",
+        "meta",
+        "cap_table_entries",
+        "reimbursement_entries",
+        "financial_plan",
+        "loop_runs",
+        "dev_cycles",
+        "cycle_items",
+        "ops_tasks",
+        "metric_points"
+      ]
+    }
+  ],
+  "modificationLock": false,
+  "capabilities": {
+    "integrations": []
+  },
+  "pipeline": {
+    "install": "node pb-fetch.mjs && npm --prefix frontend install --ignore-scripts --no-audit --no-fund",
+    "build": "node pb-build.mjs",
+    "start": "node pb-serve.mjs",
+    "health": "/api/_a2app"
+  },
+  "port": 3110,
+  "source": {
+    "kind": "folder",
+    "location": "C:\\Users\\zfoong\\AppData\\Local\\Temp\\claude\\c--Users-zfoong-Desktop-agent-code-git-CraftBot\\66f038b0-b6a0-4f5c-b535-9454cc299539\\scratchpad\\stage\\craftos-command-center-v2_9a07529e",
+    "installedAt": "2026-11-17T12:59:31.662Z"
+  }
+}
