@@ -1,7 +1,165 @@
-# Tasks: craftos-command-center-v2_9a07529e
+# Tasks: CraftOS Command Center
 
 ## Build
-- <REPLACE: one ticked task per feature, citing its F-ID — the features already exist in the published app>
+- [x] T-1 (F-SHL-1): the sidebar with the brand block, the twelve places and their Feather icons, and the active-place highlight (`components/Sidebar.tsx`, `components/MainView.tsx`).
+- [x] T-2 (F-SHL-2): the `GET /xapi/config` route answering the manifest's authMode (`pb/pb_hooks/ops.pb.js`), the guest admin in `components/auth/AuthProvider.tsx`, and the administrator caller for authMode none in `lib_auth.auth`.
+- [x] T-3 (F-SHL-3): Sign In, Create Account and the "Almost in." pending screen (`components/auth/LoginPage.tsx`, `RegisterPage.tsx`, `App.tsx`) over the `/xapi/auth/*` routes with first-user admin and pending approval (`auth.pb.js`, `lib_auth.js`).
+- [x] T-4 (F-SHL-4): the role ladder and minimum role per place (`access.ts` `DOMAIN_MIN_ROLE`, `canAccessDomain`), the redirect to Mission in `MainView.tsx`, and the server roles in `crud_cfg.js` and the route handlers.
+- [x] T-5 (F-SHL-5): the collapsible rail, the tablet and desktop defaults and the phone bottom bar (`Sidebar.tsx` `DesktopSidebar`, `MobileBottomBar`; `hooks/useViewport.ts`).
+- [x] T-6 (F-SHL-6): the Product tree with its product list, the remembered selection (`ccc-selected-product`) and the "New product" dialog (`Sidebar.tsx` `ProductNavSection`, `MainView.tsx`).
+- [x] T-7 (F-SHL-7): hash routing of the current place (`MainView.tsx` `initialDomain`).
+- [x] T-8 (F-SHL-8): the integration status rows and the user menu with "Sign out" (`components/common/IntegrationFooter.tsx`, `components/auth/UserMenu.tsx`, `GET /xapi/integrations/status` in `observe.pb.js`).
+- [x] T-9 (F-SHL-9): presentation mode with its eye toggle, localStorage key and storage-event sync, and the `Sensitive` call sites in Mission, Metrics, Operations, People and Activity (`presentation.tsx`).
+- [x] T-10 (F-SHL-10): the style packs and light and dark token sets (`styles/themes.css`, `styles/global.css`) driven by the kit's theme bridge (`frontend/src/kit/theme/bridge.ts`).
+- [x] T-11 (F-SHL-11): the toast container (`App.tsx`) and the promise-based confirmation dialog mounted once (`components/common/confirm.tsx` `ConfirmHost`).
+- [x] T-12 (F-MSN-1): the Mission Control page with its header and 30-second refresh (`components/domains/Mission.tsx`) over `GET /xapi/mission/overview` (`lib_routes_mission_ext.js`).
+- [x] T-13 (F-MSN-2): the Runway tile and its 12-month series from the cash-flow summary (`Mission.tsx`, `lib_routes_mission_ext.overview`, `lib_cashflow.js`).
+- [x] T-14 (F-MSN-3): the MRR tile with sparkline, trend, customers and ARR from the `revenues` snapshots (`Mission.tsx`, `lib_routes_mission_ext.overview`).
+- [x] T-15 (F-MSN-4): the GitHub stars tile from `repo_star_snapshots` of the `github_stars_repo` setting (`Mission.tsx`, `lib_routes_mission_ext.overview`).
+- [x] T-16 (F-MSN-5): today's announcement card with inline posting, upserted by `for_date` (`Mission.tsx` `AnnouncementCard`, `crud_cfg.js` announcements, `api.postAnnouncement`).
+- [x] T-17 (F-MSN-6): the visitor globe and its PostHog data (`components/viz/VisitorGlobe.tsx`, `Globe.tsx`, `lib_visitors.js`, `GET /xapi/mission/visitors`).
+- [x] T-18 (F-MSN-7): the month calendar with event dots from roadmap, compliance and custom events (`components/viz/MissionCalendar.tsx`).
+- [x] T-19 (F-MSN-8): the day modal listing events by type with "Add Event" and custom-event delete (`MissionCalendar.tsx` `DayModal`, `DeleteEventButton`).
+- [x] T-20 (F-MSN-9): the "Add Calendar Event" modal and the `calendar_events` collection (`MissionCalendar.tsx` `AddEventModal`, `pb_migrations/1700000200_calendar_events.js`).
+- [x] T-21 (F-MSN-10): the Mission todo snapshot sharing the Operations board, limited to 3 per column with counts and "See more" (`Operations.tsx` `OpsTasksTab` snapshot mode, `components/viz/OpsSnapshotBoard.tsx` `limitPerColumn`).
+- [x] T-22 (F-MSN-11): the read-only roadmap overview card (`Mission.tsx` `RoadmapOverviewCard`).
+- [x] T-23 (F-MSN-12): the Company OS sync badge (`components/common/CompanyOsSyncBadge.tsx`) over `GET /xapi/company-os/status` and `POST /xapi/company-os/sync` (`lib_routes_ops.js`).
+- [x] T-24 (F-COS-1): the company_os repository root and readers (`lib_company_os.repoPath`, `lib_company_docs.repoRoot`, `readDoc`, `listDir`, `browseDir`).
+- [x] T-25 (F-COS-2): the local git status read (`lib_company_os.status`).
+- [x] T-26 (F-COS-3): the full sync with commit, fetch, rebase, push and conflict abort, followed by the changed-only import (`lib_company_os.fullSync`, `lib_routes_ops.companyOsSync`).
+- [x] T-27 (F-COS-4): the workbook importer with upsert, delete-missing, parse-failure protection and changed-only mode (`scripts/import_company_data.py`, `lib_company_docs.runImport`).
+- [x] T-28 (F-COS-5): the workbook write-back for CRM rows and support cases (`scripts/writeback_company_data.py`, `lib_company_docs.writeback`, `lib_routes_crm_write.js`).
+- [x] T-29 (F-STR-1): the OKRs tab with the quarter pace strip (`components/domains/Strategy.tsx` `OKRs`).
+- [x] T-30 (F-STR-2): the objective composer creating objectives for the current quarter (`Strategy.tsx`, `components/viz/InlineComposer.tsx`).
+- [x] T-31 (F-STR-3): the objective cards and delete with key-result cascade (`Strategy.tsx` `ObjectiveCard`, `crud_cfg.js` objectives `cascade`).
+- [x] T-32 (F-STR-4): the key result add and edit panels and the progress formula (`Strategy.tsx` `KRForm`, `lib_util.js` objective serialization).
+- [x] T-33 (F-STR-5): the key result slider saving on release (`Strategy.tsx` `KRRow`).
+- [x] T-34 (F-STR-6): the company roadmap canvas with milestone cards and the status filter (`Strategy.tsx` `RoadmapTab`, `RoadmapCanvas`, `MilestoneCard`).
+- [x] T-35 (F-STR-7): canvas editing: move, connect with cycle check, unlink, rename, add, status change and delete (`components/viz/NodeGraph.tsx`, `Strategy.tsx` `createsCycle`).
+- [x] T-36 (F-STR-8): canvas zoom, pan, Fit, Reset view and Auto-layout (`NodeGraph.tsx`, `Strategy.tsx` `onAutoLayout`).
+- [x] T-37 (F-STR-9): the milestone details panel with prerequisites (`Strategy.tsx` `PrereqList`, `components/common/SlidePanel.tsx`).
+- [x] T-38 (F-STR-10): the Go-to-market tab with work-week dividers saved in `gtm_roadmap_dividers` and the seeded motions (`Strategy.tsx` `GtmRoadmapTab`, `pb_migrations/1700000402_gtm_roadmap_seed.js`).
+- [x] T-39 (F-PPL-1): the Team card grid with Discord heatmaps (`components/domains/People.tsx` `TeamTab`, `MemberCard`, `charts` `ContribHeatmap`).
+- [x] T-40 (F-PPL-2): "Invite teammate" creating a team member (`People.tsx`, `crud_cfg.js` team-members create role admin).
+- [x] T-41 (F-PPL-3): the teammate profile page (`People.tsx` `TeamMemberPage`).
+- [x] T-42 (F-PPL-4): owner-or-self profile and page editing with the admin-only email (`People.tsx` `MemberProfilePanel`, `components/common/NotesEditor.tsx`, `lib_routes_people_ext.teamMemberUpdate`, `access.ts` `canEditMember`, `pb_migrations/1700000409_team_member_page.js`).
+- [x] T-43 (F-PPL-5): the profile photo upload and removal (`People.tsx` `EditableAvatar`, `pb_migrations/1700000410_team_member_avatar.js`).
+- [x] T-44 (F-PPL-6): teammate removal by an admin (`People.tsx` `remove`, `crud_cfg.js` team-members delete role admin).
+- [x] T-45 (F-PPL-7): the hiring board with terminal zones, stalest-first order, stage-change time and hired or rejected activity (`People.tsx` `CandidatesTab`, `components/viz/DnDBoard.tsx`, `crud_cfg.js` candidates `beforeSave` and `afterSave`).
+- [x] T-46 (F-PPL-8): the funnel strip and candidate search (`People.tsx` `FunnelStrip`).
+- [x] T-47 (F-PPL-9): the candidate card with rating, interview date, attachments and days in stage (`People.tsx` `CandidateCard`, `StarRow`).
+- [x] T-48 (F-PPL-10): the candidate add and edit panel with star rating and attachments (`People.tsx`, `StarPicker`, `components/common/Attachments.tsx`).
+- [x] T-49 (F-PPL-11): the Hired and Rejected lists with reopen to Screen (`People.tsx` `TerminalList`).
+- [x] T-50 (F-PRD-1): the Product page and its six tabs scoped to the selected product (`components/domains/Product.tsx` `Product`).
+- [x] T-51 (F-PRD-2): the Dashboard tiles, pull request and issue lists and README (`Product.tsx` `DashboardTab`, `components/common/Markdown.tsx`, `lib_routes_product_ext.githubOverview`, `githubIssues`, `githubPulls`).
+- [x] T-52 (F-PRD-3): the repository binder and the Edit product panel with guarded delete (`Product.tsx` `RepoBinder`, `crud_cfg.js` products `guardDelete`).
+- [x] T-53 (F-PRD-4): the unavailable messages and the keep-last-good rule (`Product.tsx` `ghUnavailableMessage`, `lastGood`; `lib_github.js` stale serving).
+- [x] T-54 (F-PRD-5): the product roadmap with work-week dividers on the product and the GitHub tie-in (`components/domains/ProductRoadmap.tsx`, `products.roadmap_dividers`).
+- [x] T-55 (F-PRD-6): the GitHub board with close and reopen on GitHub (`Product.tsx` `GithubBoardTab`, `lib_routes_product_ext.githubIssueState`).
+- [x] T-56 (F-PRD-7): the development cycle list and "Start development cycle" with the seeded 15-step checklist (`components/domains/DevCycle.tsx` `DevCycleTab`, `CyclePanel`; `crud_cfg.js` dev-cycles `beforeSave`; `pb_migrations/1700000405_dev_cycles.js`).
+- [x] T-57 (F-PRD-8): the cycle page with progress and priority sections and quick add (`DevCycle.tsx` `CycleDetail`, `PrioritySection`).
+- [x] T-58 (F-PRD-9): drag and drop of cycle items by pointer or keyboard with `order_idx` and priority saved (`DevCycle.tsx`, `@dnd-kit` sortable, `renumber`).
+- [x] T-59 (F-PRD-10): the item status cycle with the Review status and the inline assignee (`DevCycle.tsx` `ItemStatusButton`, `AssigneeSelect`; `pb_migrations/1700000406_cycle_item_status.js`, `1700000413_cycle_item_assignee.js`).
+- [x] T-60 (F-PRD-11): the full cycle item page with "Back to cycle" and the growing notes editor (`DevCycle.tsx` `CycleItemPage`, `components/common/RichEditor.tsx`).
+- [x] T-61 (F-PRD-12): the release checklist, "Mark released", "Start next cycle" and cycle edit and delete (`DevCycle.tsx` `CycleDetail`, `markReleased`, `deleteCycle`).
+- [x] T-62 (F-PRD-13): the Sprint board with WIP limits, points progress, velocity, search and owner filter (`Product.tsx` `SprintTab`).
+- [x] T-63 (F-PRD-14): the Ideas board over the experiments collection (`Product.tsx` `IdeasTab`).
+- [x] T-64 (F-GRW-1): the content pipeline board with the scheduled-without-date prompt (`components/domains/Growth.tsx` `PipelineTab`, `move`).
+- [x] T-65 (F-GRW-2): the content card markers and engagement chips (`Growth.tsx` `ChannelChip`, `PerfChips`, `refreshDue`).
+- [x] T-66 (F-GRW-3): the Top performers card (`Growth.tsx` `topPerformers`).
+- [x] T-67 (F-GRW-4): the content editor (`Growth.tsx` `ContentModal`).
+- [x] T-68 (F-GRW-5): repurposing into channel drafts (`Growth.tsx` `repurpose`, `lib_routes_growth_ext.contentRepurpose`).
+- [x] T-69 (F-GRW-6): the content calendar with channel filter and day view (`Growth.tsx` `CalendarTab`, `components/viz/CalendarMonth.tsx`).
+- [x] T-70 (F-GRW-7): the Research tab with topic cards, "Add topic" and "Run all" (`components/domains/GrowthResearch.tsx`, `lib_routes_research.topicsList`, `topicCreate`).
+- [x] T-71 (F-GRW-8): the staged research pipeline and one-run-per-topic rule (`lib_research.executeRun`, `lib_routes_research.topicRun`).
+- [x] T-72 (F-GRW-9): the topic detail with runs, report, promote to content and topic delete (`GrowthResearch.tsx`, `lib_routes_research.topicRuns`, `runGet`, `runPromote`, `topicDelete`).
+- [x] T-73 (F-GRW-10): the SNS summary and account cards (`components/domains/GrowthSns.tsx`, `lib_sns.serializeAccounts`, `pb_migrations/1700000411_sns.js`).
+- [x] T-74 (F-GRW-11): "Sync now" and the 6-hour sync of Discord, YouTube and LinkedIn metrics (`GrowthSns.tsx`, `lib_sns.syncAll`, `jobSync`, `lib_routes_sns_ext.js`).
+- [x] T-75 (F-GRW-12): the account edit panel with hand-entered metrics and `manual_at` (`GrowthSns.tsx` `EditPanel`, `lib_routes_sns_ext.accountUpdate`, `pb_migrations/1700000412_sns_manual_at.js`).
+- [x] T-76 (F-CRM-1): the Relationship engine panel with totals, track funnel cards and the loop document (`components/domains/Relationships.tsx` `PipelinePanel`, `TrackFunnelCard`, `LoopDoc`; `lib_company_docs.crmSummary`).
+- [x] T-77 (F-CRM-2): "Sync repo" and "Re-import workbooks" (`Relationships.tsx`, `POST /xapi/company-os/sync`, `lib_routes_company_docs.crmImport`).
+- [x] T-78 (F-CRM-3): the per-track table with status pills and search (`Relationships.tsx` `TrackTab`).
+- [x] T-79 (F-CRM-4): the relationship detail with research fields and editable live state (`Relationships.tsx` `RecordDetail`, `lib_routes_crm_write.crmRecordUpdate`, `pb_migrations/1700000414_crm_relationship_state.js`).
+- [x] T-80 (F-CRM-5): "Add relationship" with duplicate refusal and "Add anyway" (`Relationships.tsx` `AddRecordPanel`, `lib_routes_crm_write.crmRecordCreate`).
+- [x] T-81 (F-CRM-6): workbook-first saving with locked, skipped and no-change answers (`lib_routes_crm_write.js`, `scripts/writeback_company_data.py`).
+- [x] T-82 (F-MNY-1): the Money overview with tiles, runway projection and MRR chart (`components/domains/Money.tsx` `OverviewTab`).
+- [x] T-83 (F-MNY-2): the Cash flow tiles, charts and currency toggle (`Money.tsx` `CashFlowTab`, `CurrencyToggle`; `GET /xapi/cash-flow/summary`, `lib_cashflow.summary`).
+- [x] T-84 (F-MNY-3): the quick-add row and the currency conversion on save (`Money.tsx`, `crud_cfg.js` cash-flow `beforeSave`, `pb_migrations/1700000300_cashflow_currency.js`).
+- [x] T-85 (F-MNY-4): the ledger list by day with kind filter, edit and delete (`Money.tsx` `CashFlowTab`).
+- [x] T-86 (F-MNY-5): the Revenue (Stripe) tab (`Money.tsx` `RevenueTab`, `crud_cfg.js` revenues).
+- [x] T-87 (F-MNY-6): the Stripe MRR computation and sync (`lib_revenue.computeMrr`, `lib_scheduler` `jobStripeRevenue`, `lib_routes_money_ext.js` `POST /xapi/revenues/sync`).
+- [x] T-88 (F-MNY-7): the Cap table tab (`Money.tsx` `CapTableTab`, `crud_cfg.js` cap-table, importer `parse_captable`).
+- [x] T-89 (F-MNY-8): the Payroll tab (`Money.tsx` `PayrollTab`, `crud_cfg.js` payroll, importer `parse_payroll`).
+- [x] T-90 (F-MNY-9): claim submission with receipts (`Money.tsx` `SubmitClaimPanel`, `lib_routes_reimb_ext.reimbursementSubmit`, `pb_migrations/1700000404_reimb_workflow.js`).
+- [x] T-91 (F-MNY-10): claim decisions with the cash-flow expense (`Money.tsx` `ReimbursementsTab`, `ClaimDetailPanel`, `lib_routes_reimb_ext.reimbursementDecide`).
+- [x] T-92 (F-MNY-11): the claims table, claim panel and app-claim delete (`Money.tsx`, `lib_routes_reimb_ext.reimbursementDelete`, importer `parse_reimb`).
+- [x] T-93 (F-MNY-12): the Financial planning tab (`Money.tsx` `PlanningTab`, `crud_cfg.js` financial-plan, importer `parse_finplan`).
+- [x] T-94 (F-MNY-13): the Investor updates timeline and editor (`Money.tsx` `InvestorTab`, `components/viz/VerticalTimeline.tsx`).
+- [x] T-95 (F-OPS-1): the Todo list board with progress, search, owner filter and "Add task" (`components/domains/Operations.tsx` `OpsTasksTab`, `pb_migrations/1700000408_ops_tasks.js`).
+- [x] T-96 (F-OPS-2): whole-card pointer and keyboard drag with order persistence (`components/viz/OpsSnapshotBoard.tsx` `OpsTaskBoard`, `Operations.tsx` `reorder`).
+- [x] T-97 (F-OPS-3): the task editor with attachments (`Operations.tsx` `submit`, `Attachments.tsx`).
+- [x] T-98 (F-OPS-4): the task load error with Retry and the move failure reload (`Operations.tsx` `loadError`, `reorder`).
+- [x] T-99 (F-OPS-5): the Compliance rings, toggles, quick add and editor (`Operations.tsx` `ComplianceTab`, `charts` `ProgressRing`).
+- [x] T-100 (F-OPS-6): the Data room list (`Operations.tsx` `DataRoomTab`, `lib_routes_ops_ext.dataRoomList`).
+- [x] T-101 (F-OPS-7): the Customer support table with status pills (`Operations.tsx` `SupportTab`, `crud_cfg.js` support-cases).
+- [x] T-102 (F-OPS-8): ticket create, edit and delete through cases.xlsx (`Operations.tsx`, `lib_routes_crm_write.supportCaseCreate`, `supportCaseUpdate`, `supportCaseDelete`).
+- [x] T-103 (F-MET-1): the Metrics / KPIs page with ranges, remembered range and polling (`components/domains/OperationsMetrics.tsx` `MetricsTab`).
+- [x] T-104 (F-MET-2): "Refresh" running the four jobs (`OperationsMetrics.tsx` `refresh`, `lib_routes_metrics.refreshPost`, `lib_scheduler.runNow`).
+- [x] T-105 (F-MET-3): the source strip with freshness states (`OperationsMetrics.tsx` `Sources`, `lib_metrics` `sourceState`).
+- [x] T-106 (F-MET-4): the KPI tiles (`OperationsMetrics.tsx` `KpiTiles`).
+- [x] T-107 (F-MET-5): the Revenue and cash section (`OperationsMetrics.tsx` `RevenueSection`).
+- [x] T-108 (F-MET-6): the Community section (`OperationsMetrics.tsx` `CommunitySection`).
+- [x] T-109 (F-MET-7): the Website section (`OperationsMetrics.tsx` `WebSection`).
+- [x] T-110 (F-MET-8): the Pipeline section (`OperationsMetrics.tsx` `PipelineSection`).
+- [x] T-111 (F-MET-9): the chart and table toggle on every card (`OperationsMetrics.tsx` `Card`, `components/metrics/charts.tsx` `DataTable`).
+- [x] T-112 (F-MET-10): the hourly metrics snapshot and `metric_points` (`lib_metrics.snapshot`, `dashboard`; `pb_migrations/1700000418_metric_points.js`).
+- [x] T-113 (F-MTG-1): the meeting list grouped by month with search and polling (`components/domains/OperationsMeetings.tsx` `MeetingsTab`, `lib_company_docs.listMeetings`).
+- [x] T-114 (F-MTG-2): the meeting editor with autosave and Ctrl or Cmd + S (`OperationsMeetings.tsx` `MeetingEditor`, `RichEditor.tsx`).
+- [x] T-115 (F-MTG-3): new meetings from the template, file naming and renaming in the meeting record format (`OperationsMeetings.tsx`, `lib_company_docs.writeMeeting`, `serializeMeeting`, `lib_routes_company_docs.meetingSave`).
+- [x] T-116 (F-MTG-4): meeting delete and outside-edit reload (`OperationsMeetings.tsx`, `lib_company_docs.deleteMeeting`, `lib_routes_company_docs.meetingDelete`).
+- [x] T-117 (F-KNW-1): the Command center tab (`components/domains/Knowledge.tsx` `CommandCenterTab`, `lib_routes_company_docs.docGet`).
+- [x] T-118 (F-KNW-2): the Notes list and note pages with the rich editor and autosave (`components/domains/KnowledgeNotes.tsx`, `RepoDocPage.tsx`, `RichEditor.tsx`, `lib_company_docs.writeRepoDoc`, `pb_migrations/1700000407_notes_length.js`).
+- [x] T-119 (F-KNW-3): the SOP list by category with status, review health, filters and search (`components/domains/KnowledgeSops.tsx` `reviewInfo`).
+- [x] T-120 (F-KNW-4): the SOP properties bar with "Mark reviewed today" (`KnowledgeSops.tsx`, `RepoDocPage.tsx`).
+- [x] T-121 (F-KNW-5): the read-only repository browser with previews and downloads (`components/domains/RepoBrowser.tsx`, `lib_routes_company_docs.treeGet`, `rawGet`, `downloadGet`).
+- [x] T-122 (F-KNW-6): Daily digests with the day streak, generation and delete (`Knowledge.tsx` `DigestsTab`, `lib_routes_knowledge_ext.digestGenerate`).
+- [x] T-123 (F-KNW-7): Q&A answers with citations (`Knowledge.tsx` `QATab`, `lib_routes_knowledge_ext.qaAsk`).
+- [x] T-124 (F-ACT-1): the Activity list grouped by actor with 20-second refresh (`components/domains/Activity.tsx`, `crud_cfg.js` activity).
+- [x] T-125 (F-ACT-2): the status, actor and kind filters (`Activity.tsx`).
+- [x] T-126 (F-ACT-3): activity entries written by the handlers (`lib_util.activity` and its callers).
+- [x] T-127 (F-WFL-1): the workflow cards by category with run dots and the Most used strip (`components/domains/Workflows.tsx` `WorkflowsTab`, `WorkflowCard`).
+- [x] T-128 (F-WFL-2): workflow triggering and the seven built-in handlers (`lib_routes_workflows_ext.workflowTrigger`, `lib_workflows.js` `HANDLERS`, `pb_migrations/1700000101_seed_craftos.js`).
+- [x] T-129 (F-WFL-3): the run viewer (`Workflows.tsx` run panel, `Markdown.tsx`).
+- [x] T-130 (F-WFL-4): the optional Discord post of three workflows (`lib_workflows.discordPost`).
+- [x] T-131 (F-LOP-1): the loop cards (`components/domains/WorkflowLoops.tsx` `LoopsTab`, `LoopCard`, `pb_migrations/1700000403_loops.js`).
+- [x] T-132 (F-LOP-2): the loop graph with saved layout and step states (`WorkflowLoops.tsx` `LoopDetail`, `components/viz/WorkflowLoop.tsx`, `lib_routes_loops_ext.loopLayout`).
+- [x] T-133 (F-LOP-3): starting and walking a run (`WorkflowLoops.tsx` `LoopDetail` watch interval, `lib_loops.startRun`, `advance`, `jobAdvance`).
+- [x] T-134 (F-LOP-4): founder gates, approved-only writes and the Run Log line (`WorkflowLoops.tsx` decisions, `lib_loops.applyApprovals`, `appendRunLog`).
+- [x] T-135 (F-LOP-5): cancel, run history and the source body (`WorkflowLoops.tsx`, `lib_loops.cancelRun`).
+- [x] T-136 (F-LOP-6): loop create and spec edit written to the md file (`WorkflowLoops.tsx` `LoopSpecPanel`, `lib_routes_loops_ext.loopCreate`, `loopSpecEdit`, `pb_migrations/1700000416_increase_loops_body_md_max.js`).
+- [x] T-137 (F-LOP-7): "Sync from repo" and cadence auto-start (`WorkflowLoops.tsx` `syncRepo`, `lib_loops.jobDue`, `nextDue`, importer `parse_loops`).
+- [x] T-138 (F-SET-1): the App settings tab (`components/domains/Settings.tsx` `AppSettingsTab`, `crud_cfg.js` settings upsert by key).
+- [x] T-139 (F-SET-2): the Sync jobs tab with interval and enable controls (`Settings.tsx` `SyncJobsTab`, `crud_cfg.js` sync-jobs).
+- [x] T-140 (F-SET-3): the Integrations tab (`Settings.tsx` `IntegrationsTab`, `settings_ext.pb.js` `GET /xapi/integration-cache`, `observe.pb.js`).
+- [x] T-141 (F-SET-4): the Users & roles tab with approvals, roles and deactivation (`Settings.tsx` `UsersTab`, `PendingRow`; `auth.pb.js` user routes).
+- [x] T-142 (F-SYN-1): the per-minute scheduler with overlap guard and bookkeeping (`crons.pb.js` `craftosScheduler`, `lib_scheduler.runDue`, `runOne`).
+- [x] T-143 (F-SYN-2): the seeded sync jobs (`pb_migrations/1700000101_seed_craftos.js`, `1700000401_workbook_watch_job.js`, `1700000403_loops.js`, `1700000411_sns.js`, `1700000418_metric_points.js`).
+- [x] T-144 (F-SYN-3): the boot refresh of jobs and the visitor cache (`crons.pb.js` `onBootstrap`).
+- [x] T-145 (F-SYN-4): the Discord pulse job (`lib_scheduler.jobDiscordPulse`).
+- [x] T-146 (F-SYN-5): the content performance job (`lib_scheduler.jobContentPerformance`).
+- [x] T-147 (F-SYN-6): the GitHub stars job and on-demand sync (`lib_scheduler.jobGithubStars`, `lib_routes_ops.githubStarsSync`).
+- [x] T-148 (F-SYN-7): the research refresh job (`lib_scheduler.jobResearchRefresh`).
+- [x] T-149 (F-SYN-8): the data room and integration status jobs (`lib_scheduler.jobGdriveDataRoom`, `jobIntegrationStatus`).
+- [x] T-150 (F-AGT-1): the 212 declared operations with their literal routes and implementations (`operations.json`, `pb/pb_hooks/ops.pb.js`, `lib_agent_ops.js` `buildImpl`, generated `a2app_routes.pb.js`, AGENT_APP.md § Operations).
+- [x] T-151 (F-AGT-2): the 37 destructive declarations answered with `approval_required` by the framework adapter (`operations.json` `destructive`).
+- [x] T-152 (F-AGT-3): parameter typing and checks with the usage line (`lib_agent_ops.typeParams`, `usageOf`, `FORMATS`).
+- [x] T-153 (F-AGT-4): file and path parameters (`lib_agent_ops.readLocalText`, `textParam`, `upload`; `lib_uploads.storeFromPath`).
+- [x] T-154 (F-AGT-5): the operations for records without a screen (`lib_agent_ops.js` priorities, diagrams, accounts, llm-costs, invoices, announcements, objectives, workflows, settings, qa).
+- [x] T-155 (F-AGT-6): the on-demand sync operations (`lib_agent_ops.js` `revenue.sync`, `dataroom.sync`, `sns.sync`, `github-stars.sync`, `metrics.refresh`, `crm.import`).
+- [x] T-156 (F-AGT-7): reporting a pending workflow run (`lib_agent_ops.js` `workflow-runs.update`, `lib_workflows.runBuiltin` fallback).
+- [x] T-157 (F-AGT-8): the company_os document and workbook operations (`lib_agent_ops.js` meetings, notes, sops, repo, crm, support).
+- [x] T-158 (F-AGT-9): the user-request rule for `company-os.sync` and `loop-runs.approve` (operation descriptions in `operations.json`, AGENT_APP.md).
+- [x] T-159 (F-AGT-10): no events declared (`events.json`).
 
 ## Verification
 - [ ] Agent App Framework gate (`agent-app <dir> validate`) passes, including the describe budget on a dev instance.
