@@ -1,0 +1,74 @@
+{
+ "crm": {
+  "money/crm/investors-crm.xlsx": "1793764230:18867",
+  "sales-relationships-and-pr/crm/workbooks/craftbot-live-craftos-leads-users-crm.xlsx": "1790134491:19558",
+  "sales-relationships-and-pr/crm/workbooks/developers-contributors-integrators-crm.xlsx": "1793430727:60627",
+  "growth/crm/content-creators-affiliate-partners-crm.xlsx": "1796714521:55849",
+  "sales-relationships-and-pr/crm/workbooks/strategic-partners-collaborators-crm.xlsx": "1796359148:128225",
+  "sales-relationships-and-pr/crm/workbooks/ai-automation-services-sales-crm.xlsx": "1796566453:714482"
+ },
+ "captable": {
+  "money/corporate/cap-table.xlsx": "1791845261:173250"
+ },
+ "payroll": {
+  "money/payroll/2025/december/payslip-ahmad.xlsx": "1789370498:10239",
+  "money/payroll/2025/december/payslip-koyuki.xlsx": "1789370498:10236",
+  "money/payroll/2025/november/payslip-ahmad.xlsx": "1789370498:10239",
+  "money/payroll/2025/november/payslip-koyuki.xlsx": "1789370498:10248",
+  "money/payroll/2026/april/salary-slip-april.pdf": "1792455077:82388",
+  "money/payroll/2026/august/payroll-2026-08-original.zip": "1792455077:99169",
+  "money/payroll/2026/august/payslip-koyuki-2026-08.pdf": "1792455077:50610",
+  "money/payroll/2026/august/payslip-tham-2026-08.pdf": "1792455077:50419",
+  "money/payroll/2026/february/salary-slip-february.pdf": "1789370498:82737",
+  "money/payroll/2026/january/payslip-ahmad.xlsx": "1789370498:10437",
+  "money/payroll/2026/january/salary-slip-january.pdf": "1789370498:82618",
+  "money/payroll/2026/july/payroll-2026-07-original.zip": "1792455077:99158",
+  "money/payroll/2026/july/payslip-koyuki-2026-07.pdf": "1792455077:50602",
+  "money/payroll/2026/july/payslip-tham-2026-07.pdf": "1792455077:50413",
+  "money/payroll/2026/june/payroll-2026-06-original.zip": "1792455077:99126",
+  "money/payroll/2026/june/payslip-koyuki-2026-06.pdf": "1792455077:50590",
+  "money/payroll/2026/june/payslip-tham-2026-06.pdf": "1792455077:50400",
+  "money/payroll/2026/march/salary-slip-march.pdf": "1789370498:82767",
+  "money/payroll/2026/may/payroll-2026-05-original.zip": "1792455077:98832",
+  "money/payroll/2026/may/payslip-koyuki-2026-05.pdf": "1792455077:50613",
+  "money/payroll/2026/may/payslip-tham-2026-05.pdf": "1792455077:50071",
+  "money/payroll/2026/october/payment-koyuki-2026-10-20.json": "1792456022:1514",
+  "money/payroll/2026/october/payroll-2026-10-original.zip": "1792455078:97541",
+  "money/payroll/2026/october/payslip-koyuki-2026-10.pdf": "1792455078:49796",
+  "money/payroll/2026/october/payslip-tham-2026-10.pdf": "1792455078:49600",
+  "money/payroll/2026/september/payroll-2026-09-original.zip": "1792455078:99168",
+  "money/payroll/2026/september/payslip-koyuki-2026-09.pdf": "1792455078:50603",
+  "money/payroll/2026/september/payslip-tham-2026-09.pdf": "1792455078:50424",
+  "money/payroll/reconciliation-2026-10-20/koyuki-payroll-reconciliation-2026-10-20.pdf": "1792456022:76050",
+  "money/payroll/reconciliation-2026-10-20/README.md": "1792456022:1131",
+  "money/payroll/reconciliation-2026-10-20/reconciliation-data.json": "1792456022:6958",
+  "money/payroll/reconciliation-2026-10-20/source-manifest.json": "1792455078:13970",
+  "money/payroll/templates/payslip-template.xlsx": "1789370498:10771"
+ },
+ "reimb": {
+  "money/reimbursements/2026/april/receipt-2021-4706-4366.pdf": "1789370498:32928",
+  "money/reimbursements/2026/february/receipt-2797-1823-3352.pdf": "1789370498:34384",
+  "money/reimbursements/2026/january/paid/receipt-2134-0398-1032.pdf": "1789370498:33306",
+  "money/reimbursements/2026/january/paid/travel-expense-fukuoka.xlsx": "1789370498:301687",
+  "money/reimbursements/templates/travel-expense-template.xlsx": "1789370498:165454"
+ },
+ "finplan": {
+  "money/financial-planning/models/craftos-financial-forecast-2026-09-to-2027-08.xlsx": "1793433493:32493"
+ },
+ "support": {
+  "operations/customer-support/cases.xlsx": "1790046706:6267"
+ },
+ "loops": {
+  "operations/operating-loops/loop-01-content-pipeline.md": "1790559363:4512",
+  "operations/operating-loops/loop-02-posting-distribution.md": "1790559367:5356",
+  "operations/operating-loops/loop-03-creator-marketing.md": "1790601214:3868",
+  "operations/operating-loops/loop-04-validation.md": "1791158337:4772",
+  "operations/operating-loops/loop-05-development.md": "1793430628:4112",
+  "operations/operating-loops/loop-06-free-to-paid-conversion.md": "1793430628:4898",
+  "operations/operating-loops/loop-07-outreach-followups.md": "1790601214:4554",
+  "operations/operating-loops/loop-08-testimonial-harvest.md": "1793430628:4349",
+  "operations/operating-loops/loop-09-cost-watch.md": "1796508420:8346",
+  "operations/operating-loops/loop-10-investor-update.md": "1793433596:4308",
+  "operations/operating-loops/loop-11-churn-dunning.md": "1793430628:4698"
+ }
+}
