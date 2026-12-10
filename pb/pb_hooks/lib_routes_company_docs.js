@@ -42,7 +42,7 @@ function assetGet(e) {
   let path = '';
   try { path = String((e.requestInfo().query || {}).path || ''); } catch (err) { path = ''; }
   const needsAdmin = /^money\//.test(String(path).replace(/\\/g, '/'));
-  const a = A.auth(e, needsAdmin ? 'admin' : 'editor');
+  const a = A.auth(e, needsAdmin ? 'admin' : 'editor', { cookie: true });
   if (!a.ok) return e.json(a.code, { detail: a.msg });
 
   const asset = CD.readAsset(path);
@@ -120,7 +120,7 @@ function treeGet(e) {
   let dir = '';
   try { dir = String((e.requestInfo().query || {}).dir || ''); } catch (err) { dir = ''; }
   const norm = dir.replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/^\/+/, '');
-  const a = A.auth(e, /^money(\/|$)/i.test(norm) ? 'admin' : 'editor');
+  const a = A.auth(e, /^money(\/|$)/i.test(norm) ? 'admin' : 'editor', { cookie: true });
   if (!a.ok) return e.json(a.code, { detail: a.msg });
 
   const entries = CD.browseDir(dir);
@@ -135,7 +135,7 @@ function rawGet(e) {
   let path = '';
   try { path = String((e.requestInfo().query || {}).path || ''); } catch (err) { path = ''; }
   const norm = path.replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/^\/+/, '');
-  const a = A.auth(e, /^money(\/|$)/i.test(norm) ? 'admin' : 'editor');
+  const a = A.auth(e, /^money(\/|$)/i.test(norm) ? 'admin' : 'editor', { cookie: true });
   if (!a.ok) return e.json(a.code, { detail: a.msg });
 
   const doc = CD.readRawText(path);
@@ -150,7 +150,7 @@ function downloadGet(e) {
   let path = '';
   try { path = String((e.requestInfo().query || {}).path || ''); } catch (err) { path = ''; }
   const norm = path.replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/^\/+/, '');
-  const a = A.auth(e, /^money(\/|$)/i.test(norm) ? 'admin' : 'editor');
+  const a = A.auth(e, /^money(\/|$)/i.test(norm) ? 'admin' : 'editor', { cookie: true });
   if (!a.ok) return e.json(a.code, { detail: a.msg });
 
   const f = CD.readAnyFile(path);

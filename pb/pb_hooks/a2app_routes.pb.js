@@ -339,6 +339,24 @@ routerAdd("POST", "/api/ops/metrics.dashboard", (e) => require(`${__hooks}/_a2ap
 // POST /api/ops/metrics/refresh (ops.pb.js)
 routerAdd("POST", "/api/ops/metrics.refresh", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "metrics.refresh", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
 
+// GET /api/ops/metrics/investor-view (ops.pb.js)
+routerAdd("POST", "/api/ops/metrics.investor-view", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "metrics.investor-view", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
+
+// GET /api/ops/access/list (ops.pb.js)
+routerAdd("POST", "/api/ops/access.list", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "access.list", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
+
+// POST /api/ops/access/invite (ops.pb.js)
+routerAdd("POST", "/api/ops/access.invite", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "access.invite", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
+
+// POST /api/ops/access/setup-link (ops.pb.js)
+routerAdd("POST", "/api/ops/access.setup-link", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "access.setup-link", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
+
+// POST /api/ops/access/set-role (ops.pb.js)
+routerAdd("POST", "/api/ops/access.set-role", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "access.set-role", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
+
+// POST /api/ops/access/deactivate (ops.pb.js)
+routerAdd("POST", "/api/ops/access.deactivate", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "access.deactivate", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
+
 // GET /api/ops/meetings/list (ops.pb.js)
 routerAdd("POST", "/api/ops/meetings.list", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "meetings.list", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
 
@@ -543,71 +561,11 @@ routerAdd("POST", "/api/ops/company-os.status", (e) => require(`${__hooks}/_a2ap
 // POST /api/ops/company-os/sync (ops.pb.js)
 routerAdd("POST", "/api/ops/company-os.sync", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "company-os.sync", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
 
-// GET /api/ops/workflows/list (ops.pb.js)
-routerAdd("POST", "/api/ops/workflows.list", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "workflows.list", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// GET /api/ops/workflows/get (ops.pb.js)
-routerAdd("POST", "/api/ops/workflows.get", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "workflows.get", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// POST /api/ops/workflows/create (ops.pb.js)
-routerAdd("POST", "/api/ops/workflows.create", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "workflows.create", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// POST /api/ops/workflows/update (ops.pb.js)
-routerAdd("POST", "/api/ops/workflows.update", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "workflows.update", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// DELETE /api/ops/workflows/delete (ops.pb.js)
-routerAdd("POST", "/api/ops/workflows.delete", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "workflows.delete", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// POST /api/ops/workflows/trigger (ops.pb.js)
-routerAdd("POST", "/api/ops/workflows.trigger", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "workflows.trigger", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// GET /api/ops/workflow-runs/list (ops.pb.js)
-routerAdd("POST", "/api/ops/workflow-runs.list", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "workflow-runs.list", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// GET /api/ops/workflow-runs/get (ops.pb.js)
-routerAdd("POST", "/api/ops/workflow-runs.get", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "workflow-runs.get", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// POST /api/ops/workflow-runs/update (ops.pb.js)
-routerAdd("POST", "/api/ops/workflow-runs.update", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "workflow-runs.update", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// DELETE /api/ops/workflow-runs/delete (ops.pb.js)
-routerAdd("POST", "/api/ops/workflow-runs.delete", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "workflow-runs.delete", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// GET /api/ops/loops/list (ops.pb.js)
-routerAdd("POST", "/api/ops/loops.list", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "loops.list", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// GET /api/ops/loops/get (ops.pb.js)
-routerAdd("POST", "/api/ops/loops.get", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "loops.get", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// POST /api/ops/loops/start (ops.pb.js)
-routerAdd("POST", "/api/ops/loops.start", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "loops.start", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// POST /api/ops/loops/create (ops.pb.js)
-routerAdd("POST", "/api/ops/loops.create", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "loops.create", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// POST /api/ops/loops/edit (ops.pb.js)
-routerAdd("POST", "/api/ops/loops.edit", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "loops.edit", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// GET /api/ops/loop-runs/list (ops.pb.js)
-routerAdd("POST", "/api/ops/loop-runs.list", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "loop-runs.list", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// GET /api/ops/loop-runs/get (ops.pb.js)
-routerAdd("POST", "/api/ops/loop-runs.get", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "loop-runs.get", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// POST /api/ops/loop-runs/advance (ops.pb.js)
-routerAdd("POST", "/api/ops/loop-runs.advance", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "loop-runs.advance", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// POST /api/ops/loop-runs/approve (ops.pb.js)
-routerAdd("POST", "/api/ops/loop-runs.approve", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "loop-runs.approve", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// POST /api/ops/loop-runs/cancel (ops.pb.js)
-routerAdd("POST", "/api/ops/loop-runs.cancel", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "loop-runs.cancel", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
-// DELETE /api/ops/loop-runs/delete (ops.pb.js)
-routerAdd("POST", "/api/ops/loop-runs.delete", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "loop-runs.delete", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
-
 // GET /api/ops/activity/list (ops.pb.js)
 routerAdd("POST", "/api/ops/activity.list", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "activity.list", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
+
+// GET /api/ops/activity/daily (ops.pb.js)
+routerAdd("POST", "/api/ops/activity.daily", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "activity.daily", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));
 
 // POST /api/ops/activity/log (ops.pb.js)
 routerAdd("POST", "/api/ops/activity.log", (e) => require(`${__hooks}/_a2app_impl.js`).op(e, "activity.log", (ev) => ((e) => require(`${__hooks}/lib_agent_ops.js`).run(e))(ev)));

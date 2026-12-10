@@ -35,6 +35,12 @@ function jobIntegrationStatus(app) {
   return 'ok:' + items.length + ' integrations';
 }
 
+// $1,438.50: activity log money, thousands separated, two decimals.
+function money(v) {
+  const parts = (Number(v) || 0).toFixed(2).split('.');
+  return '$' + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + parts[1];
+}
+
 function jobStripeRevenue(app) {
   if (!I.isAvailable()) return 'skipped:bridge_unavailable';
   const result = I.proxy('stripe', 'GET', 'https://api.stripe.com/v1/subscriptions?status=active&limit=100&expand[]=data.discounts.coupon');
@@ -56,9 +62,9 @@ function jobStripeRevenue(app) {
       actor: 'scheduler',
       kind: 'revenue.sync',
       target: 'stripe_revenue',
-      summary: 'MRR $' + agg.mrrUsd + ' (gross $' + agg.grossUsd + ') from ' +
-        JSON.stringify(agg.byCurrency) + ' · ' + agg.customerCount + ' customers' +
-        (agg.unknownCurrencies.length ? ' · unmapped currencies: ' + agg.unknownCurrencies.join(',') : ''),
+      summary: 'MRR ' + money(agg.mrrUsd) + ' · gross ' + money(agg.grossUsd) + ' · ' + agg.customerCount + ' customers' +
+        (agg.unknownCurrencies.length ? ' · unmapped currencies: ' + agg.unknownCurrencies.join(', ') : ''),
+      payload: { mrrUsd: agg.mrrUsd, grossUsd: agg.grossUsd, customers: agg.customerCount, byCurrency: agg.byCurrency },
       status: 'success',
     });
   } catch (err) { /* logging must never break the job */ }
@@ -234,16 +240,6 @@ function jobResearchRefresh(app) {
   return 'ok:refreshed=' + launched;
 }
 
-// Operating loops: keep unattended runs moving (one step per tick) and fire
-// cadence-due runs. Logic lives in lib_loops.js.
-function jobLoopsAdvance(app) {
-  return require(`${__hooks}/lib_loops.js`).jobAdvance(app);
-}
-
-function jobLoopsDue(app) {
-  return require(`${__hooks}/lib_loops.js`).jobDue(app);
-}
-
 function jobSnsSync(app) {
   return require(`${__hooks}/lib_sns.js`).jobSync(app);
 }
@@ -262,8 +258,6 @@ const JOBS = {
   content_performance: jobContentPerformance,
   company_workbooks: jobCompanyWorkbooks,
   research_refresh: jobResearchRefresh,
-  loops_advance: jobLoopsAdvance,
-  loops_due: jobLoopsDue,
   sns_sync: jobSnsSync,
   metrics_snapshot: jobMetricsSnapshot,
 };

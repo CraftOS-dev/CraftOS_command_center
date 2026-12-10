@@ -109,6 +109,31 @@ class AuthService {
 
   logout(): void {
     this.clearToken()
+    // Clears the file cookie (images and downloads); the session token is local.
+    fetch(`${this.backendUrl}/xapi/auth/logout`, { method: 'POST' }).catch(() => {})
+  }
+
+  // ── One-time setup links (invites and password resets) ─────────
+
+  /** Who a setup link is for; throws with the reason when it cannot be used. */
+  async setupInfo(token: string): Promise<{ email: string; username: string; role: string; expiresAt: string }> {
+    const resp = await fetch(`${this.backendUrl}/xapi/auth/setup?token=${encodeURIComponent(token)}`)
+    const data = await resp.json().catch(() => ({}))
+    if (!resp.ok) throw new Error(data.detail || 'This link cannot be used')
+    return data
+  }
+
+  /** Sets the password through a setup link and signs in. */
+  async completeSetup(token: string, password: string, username?: string): Promise<LoginResponse> {
+    const resp = await fetch(`${this.backendUrl}/xapi/auth/setup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, password, username }),
+    })
+    const data = await resp.json().catch(() => ({}))
+    if (!resp.ok) throw new Error(data.detail || 'Could not set the password')
+    this.setToken(data.token)
+    return data
   }
 
   // ── Profile ──────────────────────────────────────────────────

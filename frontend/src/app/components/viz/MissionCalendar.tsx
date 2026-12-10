@@ -15,6 +15,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { FiChevronLeft, FiChevronRight, FiPlus, FiX, FiCalendar, FiAlertCircle, FiMap } from 'react-icons/fi'
 import { authService } from '../../services/AuthService'
+import { useAuth } from '../auth/AuthProvider'
+import { canEdit, isAdmin } from '../../access'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { toast } from 'react-toastify'
 
@@ -49,7 +51,7 @@ async function pbPost(path: string, body: unknown) {
   })
   if (!resp.ok) {
     let detail = `${resp.status} ${resp.statusText}`
-    try { const j = await resp.json(); detail = j.message || detail } catch {}
+    try { const j = await resp.json(); detail = j.detail || j.message || detail } catch {}
     throw new Error(detail)
   }
   return resp.json()
@@ -60,67 +62,10 @@ async function pbDelete(path: string) {
   if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`)
 }
 
+// Roadmap targets, compliance deadlines (admins only) and custom events, from
+// /xapi/calendar/feed: the app's route checks who is asking.
 async function fetchAllEvents(): Promise<CalEvent[]> {
-  const events: CalEvent[] = []
-
-  // Roadmap items with target_date
-  try {
-    const r = await pbGet('/api/collections/roadmap_items/records?perPage=500&filter=target_date!%3D%22%22')
-    for (const item of r.items || []) {
-      if (item.target_date) {
-        events.push({
-          id: `roadmap-${item.id}`,
-          date: item.target_date,
-          title: item.title,
-          type: 'roadmap',
-          description: item.description,
-          sourceId: item.id,
-        })
-      }
-    }
-  } catch (e) {
-    console.warn('Failed to fetch roadmap_items', e)
-  }
-
-  // Compliance items with due_date
-  try {
-    const r = await pbGet('/api/collections/compliance_items/records?perPage=500&filter=due_date!%3D%22%22')
-    for (const item of r.items || []) {
-      if (item.due_date) {
-        events.push({
-          id: `compliance-${item.id}`,
-          date: item.due_date,
-          title: item.name,
-          type: 'compliance',
-          description: item.notes,
-          sourceId: item.id,
-        })
-      }
-    }
-  } catch (e) {
-    console.warn('Failed to fetch compliance_items', e)
-  }
-
-  // Custom calendar events
-  try {
-    const r = await pbGet('/api/collections/calendar_events/records?perPage=500&sort=event_date')
-    for (const item of r.items || []) {
-      if (item.event_date) {
-        events.push({
-          id: `custom-${item.id}`,
-          date: item.event_date,
-          title: item.title,
-          type: 'custom',
-          description: item.description,
-          sourceId: item.id,
-        })
-      }
-    }
-  } catch (e) {
-    console.warn('Failed to fetch calendar_events', e)
-  }
-
-  return events
+  return pbGet('/xapi/calendar/feed')
 }
 
 const TYPE_COLOR: Record<string, string> = {
@@ -142,6 +87,9 @@ const TYPE_LABEL: Record<string, string> = {
 }
 
 export function MissionCalendar() {
+  const { user } = useAuth()
+  const canWrite = canEdit(user)
+  const legendTypes = isAdmin(user) ? (['roadmap', 'compliance', 'custom'] as const) : (['roadmap', 'custom'] as const)
   const today = new Date()
   const [viewYear, setViewYear] = useState(today.getFullYear())
   const [viewMonth, setViewMonth] = useState(today.getMonth())
@@ -245,7 +193,7 @@ export function MissionCalendar() {
 
       {/* Legend */}
       <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-        {(['roadmap', 'compliance', 'custom'] as const).map((t) => (
+        {legendTypes.map((t) => (
           <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--text-muted)' }}>
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: TYPE_COLOR[t], display: 'inline-block' }} />
             {TYPE_LABEL[t]}
@@ -335,8 +283,9 @@ export function MissionCalendar() {
           date={selectedDate}
           events={selectedEvents}
           onClose={() => setShowDayModal(false)}
-          onAddEvent={() => openAddModal(selectedDate)}
+          onAddEvent={canWrite ? () => openAddModal(selectedDate) : undefined}
           onDeleted={load}
+          canWrite={canWrite}
         />
       )}
 
@@ -362,7 +311,7 @@ function DeleteEventButton({ sourceId, onDeleted }: { sourceId: string; onDelete
     if (!confirm('Delete this event?')) return
     setBusy(true)
     try {
-      await pbDelete(`/api/collections/calendar_events/records/${sourceId}`)
+      await pbDelete(`/xapi/calendar/events/${sourceId}`)
       toast.success('Event deleted')
       onDeleted()
     } catch (e: any) {
@@ -403,11 +352,10 @@ function AddEventModal({
     if (!title.trim() || !date) return
     setSaving(true)
     try {
-      await pbPost('/api/collections/calendar_events/records', {
+      await pbPost('/xapi/calendar/events', {
         title: title.trim(),
         event_date: date,
         description: description.trim(),
-        event_type: 'custom',
       })
       toast.success('Event added')
       await onSaved()
@@ -520,12 +468,14 @@ function DayModal({
   onClose,
   onAddEvent,
   onDeleted,
+  canWrite,
 }: {
   date: string
   events: CalEvent[]
   onClose: () => void
-  onAddEvent: () => void
+  onAddEvent?: () => void
   onDeleted: () => void
+  canWrite: boolean
 }) {
   const label = new Date(date + 'T00:00:00').toLocaleDateString(undefined, {
     weekday: 'long', month: 'long', day: 'numeric',
@@ -595,7 +545,7 @@ function DayModal({
                       {TYPE_LABEL[ev.type]}
                     </div>
                   </div>
-                  {ev.type === 'custom' && (
+                  {ev.type === 'custom' && canWrite && (
                     <DeleteEventButton sourceId={ev.sourceId!} onDeleted={onDeleted} />
                   )}
                 </div>
@@ -604,21 +554,23 @@ function DayModal({
           )}
         </div>
 
-        {/* Footer */}
-        <div style={{ flexShrink: 0, borderTop: '1px solid var(--border-primary)', paddingTop: 'var(--space-3)' }}>
-          <button
-            onClick={onAddEvent}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '8px 16px', borderRadius: 4,
-              background: 'var(--color-primary)', color: '#fff',
-              border: 'none', cursor: 'pointer', fontSize: 'var(--font-size-sm)', fontWeight: 600,
-              width: '100%', justifyContent: 'center',
-            }}
-          >
-            <FiPlus size={14} /> Add Event
-          </button>
-        </div>
+        {/* Footer: adding events is for editors */}
+        {onAddEvent && (
+          <div style={{ flexShrink: 0, borderTop: '1px solid var(--border-primary)', paddingTop: 'var(--space-3)' }}>
+            <button
+              onClick={onAddEvent}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                padding: '8px 16px', borderRadius: 4,
+                background: 'var(--color-primary)', color: '#fff',
+                border: 'none', cursor: 'pointer', fontSize: 'var(--font-size-sm)', fontWeight: 600,
+                width: '100%', justifyContent: 'center',
+              }}
+            >
+              <FiPlus size={14} /> Add Event
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

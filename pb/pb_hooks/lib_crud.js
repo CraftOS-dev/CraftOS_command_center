@@ -17,14 +17,15 @@ function handle(e) {
   const c = CFG.byBase[base];
   if (!c) return e.json(404, { detail: 'Unknown resource' });
 
-  function gate(role) {
-    if (!role) return { ok: true, user: null };
-    return A.auth(e, role);
+  // A role missing from the config is admin-only (closed default). Investor
+  // accounts pass only reads of a collection marked `investor: true`.
+  function gate(role, read) {
+    return A.auth(e, role || 'admin', { investor: !!(read && c.investor) });
   }
 
   // LIST
   if (method === 'GET' && !id) {
-    const g = gate(c.roles.list);
+    const g = gate(c.roles.list, true);
     if (!g.ok) return e.json(g.code, { detail: g.msg });
     let q = { filter: '', params: {}, sort: c.sort || '-created', limit: c.limitDefault || 0 };
     if (c.list) q = Object.assign(q, c.list(e, U) || {});
@@ -34,7 +35,7 @@ function handle(e) {
 
   // GET one
   if (method === 'GET' && id) {
-    const g = gate(c.roles.get);
+    const g = gate(c.roles.get, true);
     if (!g.ok) return e.json(g.code, { detail: g.msg });
     try { return e.json(200, U.getById(e.app, c.coll, id)); }
     catch { return e.json(404, { detail: 'Not found' }); }

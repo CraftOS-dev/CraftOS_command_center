@@ -11,9 +11,6 @@ sales-relationships-and-pr/crm/INDEX.md); this script re-mirrors them:
   reimb     money/reimbursements/** -> reimbursement_entries
   finplan   financial-planning forecast -> financial_plan
   support   operations/customer-support/cases.xlsx -> support_cases
-  loops     operations/operating-loops/loop-*.md frontmatter -> loops
-            (semantic fields only; the app-owned `layout` JSON is never sent,
-            so card positions survive re-imports)
 
 Sync semantics: UPSERT by natural key + delete-missing (stable record ids, no
 empty-table flicker). If any workbook in a section fails to parse (e.g. locked
@@ -569,127 +566,6 @@ def parse_support(root, now, errors):
     return {"support_cases": out}, True
 
 
-def _loop_time(v):
-    """Coerce a frontmatter cadence time to HH:MM. PyYAML parses unquoted
-    times like 10:00 as sexagesimal ints (600), so both forms arrive here."""
-    if isinstance(v, int):
-        return f"{(v // 60) % 24:02d}:{v % 60:02d}"
-    m = re.fullmatch(r"(\d{1,2}):(\d{2})", s(v).strip())
-    if not m:
-        return "09:00"
-    return f"{int(m.group(1)) % 24:02d}:{m.group(2)}"
-
-
-def _instruction_block(body, section):
-    """First fenced code block under the '## <section>' heading the loop's
-    frontmatter explicitly declares (instruction_section). No prose sniffing."""
-    if not section:
-        return ""
-    lines = body.split("\n")
-    try:
-        start = lines.index("## " + section)
-    except ValueError:
-        return ""
-    buf = []
-    in_fence = False
-    for line in lines[start + 1:]:
-        if line.startswith("## ") and not in_fence:
-            break
-        if line.startswith("```"):
-            if in_fence:
-                return "\n".join(buf)
-            in_fence = True
-            continue
-        if in_fence:
-            buf.append(line)
-    return "\n".join(buf)
-
-
-def parse_loops(root, now, errors):
-    import yaml
-    out = []
-    ok = True
-    ldir = root / "operations/operating-loops"
-    if not ldir.exists():
-        errors.append("missing operations/operating-loops")
-        return {"loops": []}, False
-    for path in sorted(ldir.glob("loop-*.md")):
-        try:
-            text = path.read_text(encoding="utf-8")
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"read {path.name}: {e}")
-            ok = False
-            continue
-        if not text.startswith("---\n"):
-            errors.append(f"{path.name}: no frontmatter — skipped")
-            ok = False
-            continue
-        try:
-            end = text.index("\n---\n", 4)
-        except ValueError:
-            errors.append(f"{path.name}: unterminated frontmatter")
-            ok = False
-            continue
-        try:
-            fm = yaml.safe_load(text[4:end]) or {}
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"{path.name}: yaml: {e}")
-            ok = False
-            continue
-        body = text[end + 5:].lstrip("\n")
-
-        steps = []
-        for st in fm.get("steps") or []:
-            if not isinstance(st, dict):
-                continue
-            sid = s(st.get("id")).strip()
-            if not sid:
-                continue
-            kind = s(st.get("kind")).strip() or "read"
-            steps.append({
-                "id": sid,
-                "title": s(st.get("title")).strip() or sid,
-                "kind": kind,
-                "owner": s(st.get("owner")).strip() or ("founder" if kind == "gate" else "agent"),
-            })
-
-        cadence = []
-        for c in fm.get("cadence") or []:
-            if not isinstance(c, dict):
-                continue
-            entry = {"time": _loop_time(c.get("time")), "scope": s(c.get("scope")).strip() or "full"}
-            if c.get("daily"):
-                entry["daily"] = True
-            elif c.get("monthly_day") is not None:
-                try:
-                    entry["monthly_day"] = int(c.get("monthly_day"))
-                except Exception:  # noqa: BLE001
-                    continue
-            elif s(c.get("weekday")).strip():
-                entry["weekday"] = s(c.get("weekday")).strip().lower()
-            else:
-                continue
-            cadence.append(entry)
-
-        key = s(fm.get("loop")).strip() or path.stem
-        out.append({
-            "loop_key": key,
-            "number": n(fm.get("number")),
-            "name": s(fm.get("name")).strip() or key,
-            "agent": s(fm.get("agent")).strip() or "agent",
-            "activation": s(fm.get("activation")).strip() or "active",
-            "activation_condition": s(fm.get("activation_condition")).strip(),
-            "cadence": cadence,
-            "state_refs": [s(x).strip() for x in (fm.get("state") or []) if s(x).strip()],
-            "steps": steps,
-            "instruction": _instruction_block(body, s(fm.get("instruction_section")).strip()),
-            "body_md": body,
-            "source_file": f"operations/operating-loops/{path.name}",
-            "imported_at": now,
-        })
-    return {"loops": out}, ok
-
-
 # Section -> (parser, {collection: natural-key fields}, watched paths builder)
 SECTIONS = {
     "crm": (parse_crm, {"crm_records": ["track", "record_id"]}),
@@ -698,7 +574,6 @@ SECTIONS = {
     "reimb": (parse_reimb, {"reimbursement_entries": ["claim_key"]}),
     "finplan": (parse_finplan, {"financial_plan": ["kind", "month", "name"]}),
     "support": (parse_support, {"support_cases": ["case_id"]}),
-    "loops": (parse_loops, {"loops": ["loop_key"]}),
 }
 
 # App-owned rows the importer must never touch: (field, value) per collection.
@@ -722,9 +597,6 @@ def watched_files(root, section):
             if (root / "money/financial-planning/models").exists() else []
     if section == "support":
         return [root / "operations/customer-support/cases.xlsx"]
-    if section == "loops":
-        ldir = root / "operations/operating-loops"
-        return sorted(ldir.glob("loop-*.md")) if ldir.exists() else []
     return []
 
 

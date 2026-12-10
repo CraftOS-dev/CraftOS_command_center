@@ -25,12 +25,11 @@ routerAdd('POST', '/xapi/auth/register', (e) => {
     rec.set('verified', true);
     rec.setPassword(password);
     e.app.save(rec);
-    const token = A.issueToken(e.app, rec.id);
     U.activity(e.app, {
       actor: username, kind: 'iam.register', target: email,
       summary: first ? 'First user registered (admin)' : 'New user registered (pending approval)', status: 'info',
     });
-    return e.json(200, { user: A.serializeUser(rec), token: token });
+    return e.json(200, A.signedIn(e, rec));
   } catch (err) {
     return e.json(400, { detail: 'Could not register: ' + String(err) });
   }
@@ -45,18 +44,28 @@ routerAdd('POST', '/xapi/auth/login', (e) => {
   const u = A.findUserByEmail(e.app, email);
   if (!u || !u.validatePassword(password)) return e.json(401, { detail: 'Invalid email or password' });
   if (u.get('is_active') !== true) return e.json(403, { detail: 'Account deactivated. Contact an admin.' });
-  const token = A.issueToken(e.app, u.id);
-  return e.json(200, { user: A.serializeUser(u), token: token });
+  return e.json(200, A.signedIn(e, u));
 });
 
 routerAdd('GET', '/xapi/auth/me', (e) => {
   const A = require(`${__hooks}/lib_auth.js`);
   const a = A.auth(e);
   if (!a.ok) return e.json(a.code, { detail: a.msg });
-  return e.json(200, { user: A.serializeUser(a.user) });
+  if (a.user.id === 'agent') return e.json(200, { user: { id: 'agent', email: '', username: String(a.user.get('username')), role: 'admin', isActive: true, createdAt: null, lastSeen: null } });
+  // Keeps the file cookie (images, downloads) in step with the session.
+  const signed = A.signedIn(e, a.user);
+  return e.json(200, { user: signed.user });
 });
 
-routerAdd('POST', '/xapi/auth/logout', (e) => e.json(200, { message: 'Logged out' }));
+routerAdd('POST', '/xapi/auth/logout', (e) => {
+  const A = require(`${__hooks}/lib_auth.js`);
+  A.setFileCookie(e, '');
+  return e.json(200, { message: 'Logged out' });
+});
+
+// ---- One-time setup links (public: the token is the proof) -----------------
+routerAdd('GET', '/xapi/auth/setup', (e) => require(`${__hooks}/lib_routes_access.js`).setupInfo(e));
+routerAdd('POST', '/xapi/auth/setup', (e) => require(`${__hooks}/lib_routes_access.js`).setupComplete(e));
 
 routerAdd('PUT', '/xapi/auth/me', (e) => {
   const A = require(`${__hooks}/lib_auth.js`);
@@ -89,7 +98,7 @@ routerAdd('PUT', '/xapi/auth/me/password', (e) => {
   const b = U.safeBody(e);
   const cur = U.str(b.current_password);
   const next = U.str(b.new_password);
-  if (next.length < 6) return e.json(400, { detail: 'New password must be at least 6 characters' });
+  if (next.length < 8) return e.json(400, { detail: 'Use at least 8 characters for the new password' });
   if (!a.user.validatePassword(cur)) return e.json(400, { detail: 'Current password is incorrect' });
   try {
     a.user.setPassword(next);
@@ -99,13 +108,9 @@ routerAdd('PUT', '/xapi/auth/me/password', (e) => {
 });
 
 // ---- Admin: users ---------------------------------------------------------
-routerAdd('GET', '/xapi/auth/users', (e) => {
-  const A = require(`${__hooks}/lib_auth.js`);
-  const a = A.auth(e, 'admin');
-  if (!a.ok) return e.json(a.code, { detail: a.msg });
-  const rows = e.app.findRecordsByFilter('users', '', 'created', 0, 0).filter(Boolean);
-  return e.json(200, { users: rows.map((r) => A.serializeUser(r)) });
-});
+routerAdd('GET', '/xapi/auth/users', (e) => require(`${__hooks}/lib_routes_access.js`).usersList(e));
+routerAdd('POST', '/xapi/auth/users', (e) => require(`${__hooks}/lib_routes_access.js`).userCreate(e));
+routerAdd('POST', '/xapi/auth/users/{id}/setup-link', (e) => require(`${__hooks}/lib_routes_access.js`).userSetupLink(e));
 
 routerAdd('GET', '/xapi/auth/usernames', (e) => {
   const A = require(`${__hooks}/lib_auth.js`);
@@ -123,24 +128,7 @@ routerAdd('GET', '/xapi/auth/pending', (e) => {
   return e.json(200, { users: rows.map((r) => A.serializeUser(r)) });
 });
 
-routerAdd('PUT', '/xapi/auth/users/{id}/role', (e) => {
-  const A = require(`${__hooks}/lib_auth.js`);
-  const U = require(`${__hooks}/lib_util.js`);
-  const a = A.auth(e, 'admin');
-  if (!a.ok) return e.json(a.code, { detail: a.msg });
-  const id = e.request.pathValue('id');
-  const role = U.str(U.safeBody(e).role);
-  if (A.VALID_ROLES.indexOf(role) < 0) return e.json(400, { detail: 'Invalid role' });
-  let target;
-  try { target = e.app.findRecordById('users', id); } catch { return e.json(404, { detail: 'User not found' }); }
-  if (String(target.get('role')) === 'admin' && role !== 'admin' && A.adminCount(e.app) <= 1) {
-    return e.json(400, { detail: 'Cannot demote the last admin' });
-  }
-  target.set('role', role);
-  e.app.save(target);
-  U.activity(e.app, { actor: String(a.user.get('username')), kind: 'iam.role', target: String(target.get('email')), summary: 'Role set to ' + role, status: 'info' });
-  return e.json(200, { user: A.serializeUser(target) });
-});
+routerAdd('PUT', '/xapi/auth/users/{id}/role', (e) => require(`${__hooks}/lib_routes_access.js`).userSetRole(e));
 
 routerAdd('POST', '/xapi/auth/users/{id}/approve', (e) => {
   const A = require(`${__hooks}/lib_auth.js`);
@@ -173,22 +161,7 @@ routerAdd('POST', '/xapi/auth/users/{id}/reject', (e) => {
   return e.json(200, { status: 'rejected' });
 });
 
-routerAdd('DELETE', '/xapi/auth/users/{id}', (e) => {
-  const A = require(`${__hooks}/lib_auth.js`);
-  const U = require(`${__hooks}/lib_util.js`);
-  const a = A.auth(e, 'admin');
-  if (!a.ok) return e.json(a.code, { detail: a.msg });
-  const id = e.request.pathValue('id');
-  let target;
-  try { target = e.app.findRecordById('users', id); } catch { return e.json(404, { detail: 'User not found' }); }
-  if (String(target.get('role')) === 'admin' && A.adminCount(e.app) <= 1) {
-    return e.json(400, { detail: 'Cannot deactivate the last admin' });
-  }
-  target.set('is_active', false);
-  e.app.save(target);
-  U.activity(e.app, { actor: String(a.user.get('username')), kind: 'iam.deactivate', target: String(target.get('email')), summary: 'User deactivated', status: 'warning' });
-  return e.json(200, { status: 'deleted' });
-});
+routerAdd('DELETE', '/xapi/auth/users/{id}', (e) => require(`${__hooks}/lib_routes_access.js`).userDeactivate(e));
 
 // ---- Generic resource membership + invites (carried from V1; unused by
 //      domains but part of the frontend contract). Serializers live in
@@ -196,7 +169,7 @@ routerAdd('DELETE', '/xapi/auth/users/{id}', (e) => {
 
 routerAdd('GET', '/xapi/auth/members/{type}/{id}', (e) => {
   const A = require(`${__hooks}/lib_auth.js`);
-  const a = A.auth(e);
+  const a = A.auth(e, 'admin');
   if (!a.ok) return e.json(a.code, { detail: a.msg });
   const type = e.request.pathValue('type'), rid = e.request.pathValue('id');
   const rows = e.app.findRecordsByFilter('memberships', 'resource_type = {:t} && resource_id = {:r}', 'created', 0, 0, { t: type, r: rid }).filter(Boolean);
@@ -206,7 +179,7 @@ routerAdd('GET', '/xapi/auth/members/{type}/{id}', (e) => {
 routerAdd('POST', '/xapi/auth/members/{type}/{id}', (e) => {
   const A = require(`${__hooks}/lib_auth.js`);
   const U = require(`${__hooks}/lib_util.js`);
-  const a = A.auth(e);
+  const a = A.auth(e, 'admin');
   if (!a.ok) return e.json(a.code, { detail: a.msg });
   const type = e.request.pathValue('type'), rid = e.request.pathValue('id');
   const b = U.safeBody(e);
@@ -221,7 +194,7 @@ routerAdd('POST', '/xapi/auth/members/{type}/{id}', (e) => {
 
 routerAdd('DELETE', '/xapi/auth/members/{type}/{id}/{userId}', (e) => {
   const A = require(`${__hooks}/lib_auth.js`);
-  const a = A.auth(e);
+  const a = A.auth(e, 'admin');
   if (!a.ok) return e.json(a.code, { detail: a.msg });
   const type = e.request.pathValue('type'), rid = e.request.pathValue('id'), uid = e.request.pathValue('userId');
   const rows = e.app.findRecordsByFilter('memberships', 'resource_type = {:t} && resource_id = {:r} && user_id = {:u}', '', 0, 0, { t: type, r: rid, u: uid }).filter(Boolean);
@@ -232,7 +205,7 @@ routerAdd('DELETE', '/xapi/auth/members/{type}/{id}/{userId}', (e) => {
 routerAdd('POST', '/xapi/auth/invites', (e) => {
   const A = require(`${__hooks}/lib_auth.js`);
   const U = require(`${__hooks}/lib_util.js`);
-  const a = A.auth(e);
+  const a = A.auth(e, 'admin');
   if (!a.ok) return e.json(a.code, { detail: a.msg });
   const b = U.safeBody(e);
   const rec = new Record(e.app.findCollectionByNameOrId('invites'));
@@ -251,7 +224,7 @@ routerAdd('POST', '/xapi/auth/invites', (e) => {
 routerAdd('POST', '/xapi/auth/invites/{code}/accept', (e) => {
   const A = require(`${__hooks}/lib_auth.js`);
   const U = require(`${__hooks}/lib_util.js`);
-  const a = A.auth(e);
+  const a = A.auth(e, 'admin');
   if (!a.ok) return e.json(a.code, { detail: a.msg });
   const code = e.request.pathValue('code');
   const inv = U.firstOrNull(e.app, 'invites', 'code = {:c} && is_active = true', { c: code });

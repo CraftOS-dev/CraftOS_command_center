@@ -24,6 +24,7 @@ import { Sidebar } from './Sidebar'
 import { useAuth } from './auth/AuthProvider'
 import { Activity } from './domains/Activity'
 import { Growth } from './domains/Growth'
+import { InvestorView } from './domains/InvestorView'
 import { Knowledge } from './domains/Knowledge'
 import { Mission } from './domains/Mission'
 import { Money } from './domains/Money'
@@ -33,11 +34,10 @@ import { Product } from './domains/Product'
 import { Relationships } from './domains/Relationships'
 import { Settings } from './domains/Settings'
 import { Strategy } from './domains/Strategy'
-import { Workflows } from './domains/Workflows'
 
 const VALID: DomainKey[] = [
-  'mission', 'strategy', 'people', 'product', 'growth', 'relationships', 'money',
-  'operations', 'knowledge', 'activity', 'workflows', 'settings',
+  'mission', 'strategy', 'people', 'product', 'growth', 'relationships', 'money', 'investor',
+  'operations', 'knowledge', 'activity', 'settings',
 ]
 
 function initialDomain(): DomainKey {
@@ -126,10 +126,10 @@ export function MainView() {
   const { on: presenting } = usePresentation()
   useEffect(() => {
     if (user && !canAccessDomain(user, current)) setCurrent('mission')
-    else if (presenting && current === 'money') setCurrent('mission')
+    else if (presenting && (current === 'money' || current === 'investor')) setCurrent('mission')
   }, [current, user, presenting])
 
-  const allowed = canAccessDomain(user, current) && !(presenting && current === 'money')
+  const allowed = canAccessDomain(user, current) && !(presenting && (current === 'money' || current === 'investor'))
 
   return (
     <div
@@ -186,10 +186,10 @@ export function MainView() {
           {allowed && current === 'growth' && <Growth />}
           {allowed && current === 'relationships' && <Relationships />}
           {allowed && current === 'money' && <Money />}
+          {allowed && current === 'investor' && <InvestorView />}
           {allowed && current === 'operations' && <Operations />}
           {allowed && current === 'knowledge' && <Knowledge />}
           {allowed && current === 'activity' && <Activity />}
-          {allowed && current === 'workflows' && <Workflows />}
           {allowed && current === 'settings' && <Settings />}
         </div>
       </main>

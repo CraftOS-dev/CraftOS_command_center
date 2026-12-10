@@ -246,6 +246,7 @@ export function TimeChart({
         <svg
           width={W}
           height={height}
+          viewBox={`0 0 ${W} ${height}`}
           tabIndex={0}
           role="img"
           aria-label={ariaLabel}
@@ -391,6 +392,7 @@ export function Columns({
         <svg
           width={W}
           height={height}
+          viewBox={`0 0 ${W} ${height}`}
           tabIndex={0}
           role="img"
           aria-label={ariaLabel}
@@ -582,7 +584,7 @@ export function Spark({ values, height = 30 }: { values: number[]; height?: numb
         const y = (v: number) => 4 + (height - 8) - ((v - lo) / (hi - lo || 1)) * (height - 8)
         const d = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('')
         return (
-          <svg width={width} height={height} aria-hidden="true">
+          <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
             <path d={d} fill="none" stroke="var(--text-muted)" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
             <circle cx={x(pts.length - 1)} cy={y(pts[pts.length - 1])} r={3.5} fill="var(--color-primary)" stroke="var(--bg-secondary)" strokeWidth={2} />
           </svg>

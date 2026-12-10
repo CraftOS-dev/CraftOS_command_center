@@ -145,7 +145,7 @@ function OKRs() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       <PageHeader
         title="OKRs"
-        subtitle={`Objectives for ${quarter}. Drag the slider on a KR to update progress; the parent bar updates immediately.`}
+        subtitle={canWrite ? `Objectives for ${quarter}. Drag the slider on a KR to update progress; the parent bar updates immediately.` : `Objectives for ${quarter}.`}
       />
 
       {/* Quarter pace strip */}
@@ -594,7 +594,7 @@ function RoadmapCanvas({
   const [rows, setRows] = useState<RoadmapItem[]>([])
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState<string>('all')
-  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [selectedIds, setSelectedIds] = useState<number[]>([])
   // Selection only highlights; the details modal opens exclusively from the
   // pencil button on a card (editingId), so dragging can never pop it open.
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -696,7 +696,7 @@ function RoadmapCanvas({
         } as any)
         await load()
         // Drop straight into inline rename on the fresh card
-        setSelectedId(created.id)
+        setSelectedIds([created.id])
         setRenamingId(created.id)
       } catch (e: any) {
         toast.error(e?.message)
@@ -782,43 +782,42 @@ function RoadmapCanvas({
     }
   }, [visible])
   const onDeleteSelected = useCallback(async () => {
-    if (selectedId == null) return
-    const r = rows.find((x) => x.id === selectedId)
-    if (!r) return
-    if (!await confirm(`Delete ${entityLabel} "${r.title}"?`)) return
+    const targets = rows.filter((x) => selectedIds.includes(x.id))
+    if (!targets.length) return
+    if (!await confirm(targets.length === 1 ? `Delete ${entityLabel} "${targets[0].title}"?` : `Delete ${targets.length} ${entityLabel}s?`)) return
     try {
-      await api.deleteRoadmap(r.id)
-      setSelectedId(null)
+      for (const r of targets) await api.deleteRoadmap(r.id)
+      setSelectedIds([])
       await load()
     } catch (e: any) {
       toast.error(e?.message)
+      await load()
     }
-  }, [selectedId, rows])
+  }, [selectedIds, rows])
 
   const editingItem = editingId != null ? rows.find((r) => r.id === editingId) || null : null
 
+  // Shown in the page header and again in the canvas's full-screen bar.
+  const headerActions = (
+    <>
+      {extraActions}
+      <FilterPills
+        options={[
+          { value: 'all', label: 'All' },
+          { value: 'planned', label: 'Planned' },
+          { value: 'in_progress', label: 'In progress' },
+          { value: 'done', label: 'Done' },
+          { value: 'cut', label: 'Cut' },
+        ]}
+        value={statusFilter}
+        onChange={setStatusFilter}
+      />
+    </>
+  )
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-      <PageHeader
-        title={title}
-        subtitle={subtitle}
-        actions={
-          <>
-            {extraActions}
-            <FilterPills
-              options={[
-                { value: 'all', label: 'All' },
-                { value: 'planned', label: 'Planned' },
-                { value: 'in_progress', label: 'In progress' },
-                { value: 'done', label: 'Done' },
-                { value: 'cut', label: 'Cut' },
-              ]}
-              value={statusFilter}
-              onChange={setStatusFilter}
-            />
-          </>
-        }
-      />
+      <PageHeader title={title} subtitle={subtitle} actions={headerActions} />
       {loading && rows.length === 0 ? (
         <Card padding="lg">
           <div style={{ color: 'var(--text-muted)' }}>Loading roadmap…</div>
@@ -826,12 +825,14 @@ function RoadmapCanvas({
       ) : (
         <NodeGraph
           nodes={graphNodes}
-          selectedId={selectedId}
+          selectedIds={selectedIds}
           height={640}
           nodeWidth={220}
           nodeHeight={92}
           canEdit={canWrite}
           entityLabel={entityLabel}
+          title={title}
+          headerActions={headerActions}
           dividers={dividers}
           onDividersChange={onDividersChange}
           renderNode={({ node, width, height, selected, hover }) => {
@@ -860,7 +861,7 @@ function RoadmapCanvas({
           onMove={onMoveNode}
           onConnect={onConnect}
           onDisconnect={onDisconnect}
-          onSelect={setSelectedId}
+          onSelect={setSelectedIds}
           onAddAt={canWrite ? onAddAt : undefined}
           onAutoLayout={autoLayout && canWrite && visible.length > 0 ? onAutoLayout : undefined}
           onDeleteSelected={onDeleteSelected}
@@ -882,7 +883,7 @@ function RoadmapCanvas({
                   if (!await confirm(`Delete "${editingItem.title}"?`)) return
                   await api.deleteRoadmap(editingItem.id)
                   setEditingId(null)
-                  setSelectedId(null)
+                  setSelectedIds([])
                   await load()
                 }}
               >
@@ -967,7 +968,7 @@ function RoadmapCanvas({
               parents={editingItem.prerequisiteIds || []}
               onRemove={(pid) => onDisconnect(pid, editingItem.id)}
               onSelectNode={(id) => {
-                setSelectedId(id)
+                setSelectedIds([id])
                 setEditingId(id)
               }}
             />

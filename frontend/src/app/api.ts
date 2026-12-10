@@ -10,7 +10,9 @@ import { authService } from './services/AuthService'
 import type {
   Account,
   Announcement,
+  ActivityDay,
   ActivityLogEntry,
+  ActivitySource,
   AppSetting,
   Candidate,
   CashFlowEntry,
@@ -41,10 +43,6 @@ import type {
   SprintItem,
   SyncJob,
   TeamMember,
-  Workflow,
-  WorkflowRun,
-  Loop,
-  LoopRun,
   DevCycle,
   CycleItem,
   CompanyOsStatus,
@@ -69,7 +67,7 @@ import type {
   ReimbursementEntry,
   FinancialPlanRow,
 } from './types'
-import type { AuthUser, UserRole } from './auth_types'
+import type { AuthUser, SetupLink, UserRole } from './auth_types'
 
 const BACKEND_URL = (window as any).__CRAFTBOT_BACKEND_URL__ || window.location.origin
 
@@ -179,6 +177,8 @@ export const api = {
   // Operations > Metrics / KPIs (live; lib_metrics.js). days = range, 0 = all history.
   metricsDashboard: (days: number) => get<any>(`/metrics/dashboard?days=${days}`),
   metricsRefresh: (days: number) => post<any>(`/metrics/refresh?days=${days}`),
+  // Investor view: one summary page (lib_investor.js).
+  investorOverview: () => get<any>('/investor/overview'),
   listSupportCases: () => get<SupportCase[]>('/support-cases'),
   createSupportCase: (body: Partial<SupportCase>) =>
     post<{ record: SupportCase; id: string; skipped: string[]; file: string }>('/support-cases', body),
@@ -370,24 +370,26 @@ export const api = {
 
   // Activity
   listActivity: (
-    params: { kind?: string; actor?: string; status?: string; limit?: number } = {},
+    params: {
+      kind?: string
+      actor?: string
+      status?: string
+      source?: ActivitySource
+      issues?: boolean
+      q?: string
+      since?: string
+      before?: string
+      limit?: number
+    } = {},
   ) => {
     const q = new URLSearchParams()
     Object.entries(params).forEach(([k, v]) => v !== undefined && q.set(k, String(v)))
     const qs = q.toString()
     return get<ActivityLogEntry[]>(`/activity${qs ? `?${qs}` : ''}`)
   },
-
-  // Workflows
-  listWorkflows: () => get<Workflow[]>('/workflows'),
-  triggerWorkflow: (id: number, inputPayload: Record<string, unknown> = {}) =>
-    post<WorkflowRun>(`/workflows/${id}/trigger`, { input_payload: inputPayload }),
-  listWorkflowRuns: (params: { status?: string; workflow_key?: string; limit?: number } = {}) => {
-    const q = new URLSearchParams()
-    Object.entries(params).forEach(([k, v]) => v !== undefined && q.set(k, String(v)))
-    const qs = q.toString()
-    return get<WorkflowRun[]>(`/workflow-runs${qs ? `?${qs}` : ''}`)
-  },
+  /** Per-day counts by source; `tz` = minutes east of UTC the days are counted in. */
+  activityDaily: (days: number, tz: number) =>
+    get<{ days: ActivityDay[]; tz: number }>(`/activity/daily?days=${days}&tz=${tz}`),
 
   // Development cycles (Product > Development Cycle)
   listDevCycles: (productId: number | string) => get<DevCycle[]>(`/dev-cycles?product_id=${productId}`),
@@ -398,24 +400,6 @@ export const api = {
   createCycleItem: (body: Partial<CycleItem>) => post<CycleItem>('/cycle-items', toSnake(body)),
   updateCycleItem: (id: string, body: Partial<CycleItem>) => put<CycleItem>(`/cycle-items/${id}`, toSnake(body)),
   deleteCycleItem: (id: string) => del(`/cycle-items/${id}`),
-
-  // Operating loops (Workflows > Loops)
-  listLoops: () => get<Loop[]>('/loops'),
-  listLoopRuns: (params: { status?: string; loop_key?: string; limit?: number } = {}) => {
-    const q = new URLSearchParams()
-    Object.entries(params).forEach(([k, v]) => v !== undefined && q.set(k, String(v)))
-    const qs = q.toString()
-    return get<LoopRun[]>(`/loop-runs${qs ? `?${qs}` : ''}`)
-  },
-  startLoop: (key: string, scope = 'full') => post<LoopRun>(`/loops/${key}/start`, { scope }),
-  advanceLoopRun: (id: string) => post<LoopRun>(`/loop-runs/${id}/advance`, {}),
-  approveLoopRun: (id: string, decisions: { id: string; decision: string }[]) =>
-    post<LoopRun>(`/loop-runs/${id}/approve`, { decisions }),
-  cancelLoopRun: (id: string) => post<LoopRun>(`/loop-runs/${id}/cancel`, {}),
-  saveLoopLayout: (id: string, layout: Record<string, { x: number; y: number }>) =>
-    put<Loop>(`/loops/${id}/layout`, { layout }),
-  updateLoopSpec: (key: string, spec: Record<string, unknown>) => put<Loop>(`/loops/${key}/spec`, { spec }),
-  createLoop: (spec: Record<string, unknown>) => post<Loop>('/loops', { spec }),
 
   // Settings
   listSettings: () => get<AppSetting[]>('/settings'),
@@ -441,4 +425,9 @@ export const api = {
   rejectUser: (id: number) => post(`/auth/users/${id}/reject`),
   setUserRole: (id: number, role: UserRole) => put<{ user: AuthUser }>(`/auth/users/${id}/role`, { role }),
   deactivateUser: (id: number) => del(`/auth/users/${id}`),
+  /** A new account (Investor by default) and its one-time setup link. */
+  createUser: (body: { email: string; username?: string; role: UserRole }) =>
+    post<{ user: AuthUser; link: SetupLink }>('/auth/users', body),
+  /** A new one-time setup link for an account (invite again or password reset). */
+  userSetupLink: (id: number | string) => post<{ user: AuthUser; link: SetupLink }>(`/auth/users/${id}/setup-link`),
 }

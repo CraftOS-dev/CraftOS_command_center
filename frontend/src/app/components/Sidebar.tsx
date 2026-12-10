@@ -3,10 +3,10 @@
  * Sidebar — floating desktop rail (collapsible) + mobile bottom-tab bar.
  *
  * The desktop rail is detached from the viewport edges and split into three
- * sharp-cornered blocks: brand/toggle, navigation, and integrations + user.
+ * sharp-cornered blocks: brand/toggle, navigation, and the user menu.
  *
  * Sections: Mission, Strategy, People, Product, Growth, Money, Operations,
- * Knowledge, Activity, Workflows, plus admin-only Settings.
+ * Knowledge, Activity, plus admin-only Settings.
  */
 
 import { useState } from 'react'
@@ -20,21 +20,20 @@ import {
   FiBox,
   FiBriefcase,
   FiDollarSign,
-  FiGrid,
   FiHome,
   FiMenu,
+  FiPieChart,
   FiSettings,
   FiShare2,
   FiTarget,
   FiTrendingUp,
   FiUsers,
   FiX,
-  FiZap,
 } from 'react-icons/fi'
 import type { IconType } from 'react-icons'
 
 import type { DomainKey, Product } from '../types'
-import { IntegrationFooter } from './common/IntegrationFooter'
+import craftosMark from '../assets/craftos-mark.png'
 import { UserMenu } from './auth/UserMenu'
 import { useAuth } from './auth/AuthProvider'
 import { canEdit, canAccessDomain } from '../access'
@@ -68,10 +67,10 @@ const NAV: NavItem[] = [
   { id: 'growth', label: 'Growth', icon: FiTrendingUp },
   { id: 'relationships', label: 'Relationships', icon: FiShare2 },
   { id: 'money', label: 'Money', icon: FiDollarSign },
+  { id: 'investor', label: 'Investor view', icon: FiPieChart },
   { id: 'operations', label: 'Operations', icon: FiBriefcase },
   { id: 'knowledge', label: 'Knowledge', icon: FiBookOpen },
   { id: 'activity', label: 'Activity', icon: FiActivity },
-  { id: 'workflows', label: 'Workflows', icon: FiZap },
   { id: 'settings', label: 'Settings', icon: FiSettings },
 ]
 
@@ -88,7 +87,7 @@ export function Sidebar({
 }: SidebarProps) {
   const { user } = useAuth()
   const { on: presenting } = usePresentation()
-  const items = NAV.filter((n) => canAccessDomain(user, n.id) && !(presenting && n.id === 'money'))
+  const items = NAV.filter((n) => canAccessDomain(user, n.id) && !(presenting && (n.id === 'money' || n.id === 'investor')))
   const canEditProducts = canEdit(user)
   if (isMobile) return <MobileBottomBar active={active} onChange={onChange} items={items} />
   return (
@@ -165,22 +164,14 @@ function DesktopSidebar({
           justifyContent: collapsed ? 'center' : 'flex-start',
         }}
       >
-        <div
+        <img
+          src={craftosMark}
+          alt=""
           aria-hidden
-          style={{
-            width: 32,
-            height: 32,
-            background: 'var(--color-primary)',
-            borderRadius: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'white',
-            flexShrink: 0,
-          }}
-        >
-          <FiGrid size={16} />
-        </div>
+          width={32}
+          height={32}
+          style={{ display: 'block', flexShrink: 0 }}
+        />
         {!collapsed && (
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, lineHeight: 1.2 }}>
             <span
@@ -258,13 +249,11 @@ function DesktopSidebar({
         )}
       </nav>
 
-      {/* Integrations + user */}
+      {/* User */}
       <div style={{ ...FLOAT_BOX, display: 'flex', flexDirection: 'column' }}>
-        <IntegrationFooter collapsed={collapsed} />
         <div
           style={{
             padding: 'var(--space-3)',
-            borderTop: '1px solid var(--border-primary)',
             display: 'flex',
             justifyContent: collapsed ? 'center' : 'flex-start',
           }}

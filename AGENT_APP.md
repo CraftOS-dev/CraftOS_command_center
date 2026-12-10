@@ -35,7 +35,7 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `compliance` | 5 | `compliance_items` |
 | `support` | 5 | `support_cases` |
 | `dataroom` | 2 | — |
-| `metrics` | 2 | — |
+| `metrics` | 3 | — |
 | `meetings` | 5 | — |
 | `cashflow` | 6 | — |
 | `revenue` | 2 | `revenues` |
@@ -54,18 +54,15 @@ Every operation and every collection an agent can reach belongs to one module. `
 | `digests` | 4 | — |
 | `qa` | 4 | — |
 | `company-os` | 2 | — |
-| `workflows` | 6 | `workflows` |
-| `workflow-runs` | 4 | — |
-| `loops` | 5 | `loops` |
-| `loop-runs` | 6 | — |
-| `activity` | 3 | `activity_log` |
+| `activity` | 4 | `activity_log` |
 | `settings` | 3 | — |
 | `sync-jobs` | 2 | — |
 | `github-stars` | 1 | — |
 | `integrations` | 1 | — |
 | `uploads` | 1 | `uploads` |
 | `attachments` | 2 | — |
-| `records` | 0 | `app_state`, `ui_snapshot`, `ui_screenshot`, `key_results`, `diagram_refs`, `llm_cost_entries`, `cash_flow_entries`, `investor_updates`, `gdrive_data_room_items`, `knowledge_digests`, `knowledge_qa`, `workflow_runs`, `app_settings`, `sync_jobs`, `integration_status_cache`, `memberships`, `invites`, `meta`, `cap_table_entries`, `reimbursement_entries`, `financial_plan`, `loop_runs`, `dev_cycles`, `cycle_items`, `ops_tasks`, `metric_points` |
+| `access` | 5 | — |
+| `records` | 0 | `app_state`, `ui_snapshot`, `ui_screenshot`, `key_results`, `diagram_refs`, `llm_cost_entries`, `cash_flow_entries`, `investor_updates`, `gdrive_data_room_items`, `knowledge_digests`, `knowledge_qa`, `app_settings`, `sync_jobs`, `integration_status_cache`, `memberships`, `invites`, `meta`, `cap_table_entries`, `reimbursement_entries`, `financial_plan`, `dev_cycles`, `cycle_items`, `ops_tasks`, `metric_points` |
 
 ## Entities
 
@@ -256,6 +253,7 @@ Call an operation with `a2app <app> <module> <operation> --param value` (`<app>`
 
 - `metrics.dashboard` *(read-only)* — Company KPIs (Operations > Metrics / KPIs), live: Stripe MRR and customers by month, cash and runway, GitHub stars per product repo, social followers, craftbot.live visitors (PostHog) with top events and countries, CRM stage mix per track and weekly outreach, plus when each source last synced. Params: `days` (number).
 - `metrics.refresh` — Re-sync the metric sources now (Stripe revenue, social accounts, GitHub stars, the metrics snapshot with PostHog) and return the fresh dashboard with each job's result. Takes up to a minute. Params: `days` (number).
+- `metrics.investor-view` *(read-only)*: the Investor dashboard's data (the page investor accounts see; sidebar Investor view for the team): latest investor update marked Sent (highlights, asks); MRR, ARR and paying customers by month; cash on hand, average monthly burn, runway, projected cash-out month and money in/out per month; full daily series of website visitors, new visitors, pageviews, signups, instances created, waitlist joins, GitHub stars (main repo) and total followers; the 30-day funnel (visited, waitlist, signed up, created an instance); top visitor countries; roadmap by product for this quarter; this quarter's goals with key results; team; and when each source last synced. Same numbers as Money, Mission and Metrics.
 
 ### meetings
 
@@ -379,42 +377,10 @@ Call an operation with `a2app <app> <module> <operation> --param value` (`<app>`
 - `company-os.status` *(read-only)* — Git status of the company repo copy (branch, ahead/behind, last commit, local changes).
 - `company-os.sync` *(destructive)* — Two-way sync of the company repo: commits local changes, pulls, and PUSHES to GitHub. Only when the user asks.
 
-### workflows
-
-- `workflows.list` *(read-only)* — List workflows. Params: `limit` (number).
-- `workflows.get` *(read-only)* — Get one workflow by id. Params: `id` (string, required).
-- `workflows.create` — Create a workflow. Params: `key` (string, required), `name` (string, required), `description` (string), `category` (growth|product|people|money|strategy|knowledge|general), `side_effects` (string), `inline` (boolean), `enabled` (boolean).
-- `workflows.update` — Update a workflow; only the params you pass change. Params: `id` (string, required), `key` (string), `name` (string), `description` (string), `category` (growth|product|people|money|strategy|knowledge|general), `side_effects` (string), `inline` (boolean), `enabled` (boolean).
-- `workflows.delete` *(destructive)* — Delete a workflow. Built-in workflows cannot be deleted. Params: `id` (string, required).
-- `workflows.trigger` — Trigger a workflow. Inline workflows run now; others create a pending run for an agent. Params: `key` (string), `id` (string), `input_json` (string), `input_file` (string).
-
-### workflow-runs
-
-- `workflow-runs.list` *(read-only)* — List workflow runs, newest first. Params: `status` (pending|running|success|error), `workflow_key` (string), `limit` (number).
-- `workflow-runs.get` *(read-only)* — Get one workflow run. Params: `id` (string, required).
-- `workflow-runs.update` — Report progress or the result of a workflow run (e.g. after doing a pending run's work). Params: `id` (string, required), `status` (pending|running|success|error), `result_md` (string), `error` (string), `output_json` (string), `output_file` (string).
-- `workflow-runs.delete` *(destructive)* — Delete a workflow run. Params: `id` (string, required).
-
-### loops
-
-- `loops.list` *(read-only)* — List operating loops (from operations/operating-loops/*.md).
-- `loops.get` *(read-only)* — Get one operating loop with its steps and instruction. Params: `key` (string, required).
-- `loops.start` — Start a run of an active operating loop (its first step runs immediately). Params: `key` (string, required), `scope` (string).
-- `loops.create` — Create a new operating loop (writes its markdown file, then imports it). Params: `spec_json` (string), `spec_file` (string).
-- `loops.edit` — Replace an operating loop's spec (frontmatter); its instruction body is kept. Params: `key` (string, required), `spec_json` (string), `spec_file` (string).
-
-### loop-runs
-
-- `loop-runs.list` *(read-only)* — List operating loop runs, newest first. Params: `status` (string), `loop_key` (string), `limit` (number).
-- `loop-runs.get` *(read-only)* — Get one loop run with its step states and pending approvals. Params: `id` (string, required).
-- `loop-runs.advance` — Execute the next step of a loop run now. Params: `id` (string, required).
-- `loop-runs.approve` — Record the founder's approval decisions on a loop run waiting for approval, then resume it. Only on the user's explicit decision. Params: `id` (string, required), `approve` (string), `reject` (string), `all` (approved|rejected).
-- `loop-runs.cancel` *(destructive)* — Cancel an active loop run. Params: `id` (string, required).
-- `loop-runs.delete` *(destructive)* — Delete a loop run. Params: `id` (string, required).
-
 ### activity
 
-- `activity.list` *(read-only)* — Activity log, newest first. Params: `kind` (string), `actor` (string), `status` (info|success|warning|error), `limit` (number).
+- `activity.list` *(read-only)*: activity log, newest first. Filters combine. Params: `kind` (string), `actor` (string), `status` (info|success|warning|error), `source` (people|agent|scheduler), `issues` (boolean), `q` (string), `since` (string), `before` (string), `limit` (number, max 200).
+- `activity.daily` *(read-only)*: activity per day for the last N days, split by source (people, AI agent, scheduler), with warnings and errors counted. Params: `days` (number), `tz` (number).
 - `activity.log` — Write an entry to the activity log. Params: `summary` (string, required), `kind` (string), `target` (string), `status` (info|success|warning|error).
 - `activity.delete` *(destructive)* — Delete an activity log entry. Params: `id` (string, required).
 
@@ -446,7 +412,27 @@ Call an operation with `a2app <app> <module> <operation> --param value` (`<app>`
 - `attachments.add` — Attach a local file or a link to a board card (todo, sprint, candidate, experiment, cycle, cycle item). Params: `type` (todo|sprint|candidates|experiments|cycles|cycle-items, required), `id` (string, required), `path` (string), `url` (string), `name` (string).
 - `attachments.remove` — Remove an attachment from a board card. Params: `type` (todo|sprint|candidates|experiments|cycles|cycle-items, required), `id` (string, required), `url` (string, required).
 
+### access
+
+- `access.list` *(read-only)*: every account that can sign in: email, name, role (investor, viewer, editor, operator, admin, pending), whether it is active, its last visit, and when an unused setup link expires.
+- `access.invite`: create an account (Investor by default) and a one-time setup link, valid 7 days, where the person sets their own password. Returns `link.url` for this computer; for someone elsewhere, append the link's fragment (`#/setup/...`) to the app's public share link from CraftBot. Params: `email` (string, required), `name` (string), `role` (investor|viewer|editor|operator|admin).
+- `access.setup-link`: a new one-time setup link for an existing account (invite again, or reset a forgotten password). Older unused links for that account stop working. Params: `email` (string, required).
+- `access.set-role`: change an account's role; the last admin cannot be demoted. Params: `email` (string, required), `role` (investor|viewer|editor|operator|admin, required).
+- `access.deactivate` *(destructive)*: stop an account from signing in (the record stays; an admin can approve it again). Params: `email` (string, required).
+
 ## Conventions
+
+### 2026-12-05: accounts, investor access and the Investor dashboard
+
+Every person signs in. `manifest.authMode` stays `none` for the framework, so CraftBot and the agent keep acting as the owner through the agent token (`X-A2App-Token`, an admin in `lib_auth.auth`), but the app never treats an anonymous request as anyone: a CraftBot share-link visitor reaches PocketBase as the app's own View.
+
+- **Roles** (`lib_auth.js`, mirrored for display in `frontend/src/app/access.ts`): the team ladder viewer < editor < operator < admin, plus `investor` outside the ladder. An investor passes only routes that opt in with `A.auth(e, role, { investor: true })` (Mission, Strategy and Investor dashboard reads) and never a write. A route that adds data an investor page needs must opt in explicitly; everything else stays closed by default. In `crud_cfg.js`, `investor: true` opens list/get of a collection, and an action with no role is admin-only.
+- **Side doors closed**: migration `1700000420_accounts_and_locked_rules.js` made every app collection superuser-only (the UI goes through `/xapi`; the agent token acts as the superuser) and turned off PocketBase's own password sign-in on `users`. A new collection must keep `null` rules. `access_guard.pb.js` closes `/api/_a2app/tasks|events` to non-admins. `/api/ops/*` needs the agent token or a signed-in admin.
+- **Joining**: Settings > Users & roles > Invite creates the account and a one-time link (`account_links` stores only its SHA-256). The link opens `#/setup/<token>` (SetupPage). Self sign-up still lands in Pending for approval. Sessions last 30 days; an HttpOnly `ccc_files` cookie (a narrower token) lets `<img>` and download links reach the company-os file routes (`{ cookie: true }`).
+- **Investor shell** (`InvestorShell.tsx`): a top bar with Mission, Strategy and the Investor dashboard. Mission hides the repo sync badge and the presentation toggle for investors; the calendar's add and delete are for editors; compliance deadlines are admin-only in `/xapi/calendar/feed`.
+- **Investor dashboard** (`InvestorView.tsx`, data `lib_investor.overview`): one period switch drives grouped KPI tiles (revenue, cash, users, community); a tile opens in the explorer (chart or table, CSV download, plain summary); then the 30-day funnel, top countries, roadmap, goals, team and source freshness. Signups, instances created and waitlist joins are `product.*` metric points written by the hourly `metrics_snapshot` job from PostHog. The CRM fundraising pipeline and the cap table are deliberately not shown.
+
+### Ownership map
 
 ### 2026-10-18 — Mission Control operations snapshot
 

@@ -4,7 +4,9 @@
  * paths (single-segment only; nested/LLM routes live in their own files),
  * role gating, list filters, upserts, guards, cascades. Read by lib_crud.js.
  *
- * roles: pending < viewer < editor < operator < admin (null = public).
+ * roles: pending < viewer < editor < operator < admin; an action with no role
+ * is admin-only. investor: true lets investor accounts list/get (Strategy and
+ * Mission read these; they never write).
  */
 function q(e) { try { return e.requestInfo().query || {}; } catch { return {}; } }
 function qstr(e, k) { const v = q(e)[k]; return v === undefined || v === null ? '' : String(v); }
@@ -24,19 +26,19 @@ const byBase = {
 
   // -------- Strategy --------
   objectives: {
-    coll: 'objectives', roles: { list: 'editor', get: 'editor', create: 'editor', update: 'editor', del: 'editor' },
+    investor: true, coll: 'objectives', roles: { list: 'editor', get: 'editor', create: 'editor', update: 'editor', del: 'editor' },
     cascade: (e, U, rec) => {
       const krs = e.app.findRecordsByFilter('key_results', 'objective_id = {:o}', '', 0, 0, { o: rec.id }).filter(Boolean);
       for (const k of krs) e.app.delete(k);
     },
   },
   'key-results': {
-    coll: 'key_results', roles: { list: 'editor', get: 'editor', create: 'editor', update: 'editor', del: 'editor' },
+    investor: true, coll: 'key_results', roles: { list: 'editor', get: 'editor', create: 'editor', update: 'editor', del: 'editor' },
     sort: 'created',
     list: (e, U) => { const o = qstr(e, 'objective_id'); return o ? { filter: 'objective_id = {:o}', params: { o: o }, sort: 'created' } : { sort: 'created' }; },
   },
   roadmap: {
-    coll: 'roadmap_items', roles: { list: 'editor', get: 'editor', create: 'editor', update: 'editor', del: 'editor' },
+    investor: true, coll: 'roadmap_items', roles: { list: 'editor', get: 'editor', create: 'editor', update: 'editor', del: 'editor' },
     // No product_id query -> company roadmap (product_id empty); else that product.
     // PocketBase does NOT match an empty-string value through a bound param
     // ({:p}=''), so the company case uses a literal `product_id = ''` filter.
@@ -235,24 +237,13 @@ const byBase = {
       if (qq.kind) { parts.push('kind = {:kind}'); params.kind = String(qq.kind); }
       if (qq.actor) { parts.push('actor = {:actor}'); params.actor = String(qq.actor); }
       if (qq.status) { parts.push('status = {:status}'); params.status = String(qq.status); }
-      return { filter: parts.join(' && '), params: params, sort: '-created', limit: qint(e, 'limit', 50) };
-    },
-  },
-
-  // -------- Workflows (trigger in workflows_ext.pb.js) --------
-  workflows: {
-    coll: 'workflows', roles: { list: 'editor', get: 'editor', create: 'editor', update: 'editor', del: 'editor' },
-    sort: 'created', upsertKey: 'key',
-    guardDelete: (e, U, rec) => (rec.get('is_builtin') === true ? 'Built-in workflows cannot be deleted.' : null),
-  },
-  'workflow-runs': {
-    coll: 'workflow_runs', roles: { list: 'editor', get: 'editor', update: 'editor', del: 'editor' },
-    sort: '-started_at', skip: { create: true },
-    list: (e, U) => {
-      const qq = q(e); const parts = []; const params = {};
-      if (qq.status) { parts.push('status = {:status}'); params.status = String(qq.status); }
-      if (qq.workflow_key) { parts.push('workflow_key = {:wk}'); params.wk = String(qq.workflow_key); }
-      return { filter: parts.join(' && '), params: params, sort: '-started_at', limit: qint(e, 'limit', 50) };
+      const src = qq.source ? U.activitySourceFilter(String(qq.source)) : '';
+      if (src) parts.push(src);
+      if (String(qq.issues) === 'true' || String(qq.issues) === '1') parts.push("(status = 'warning' || status = 'error')");
+      if (qq.q) { parts.push('(summary ~ {:q} || kind ~ {:q} || actor ~ {:q})'); params.q = String(qq.q); }
+      if (qq.since) { parts.push('created >= {:since}'); params.since = U.pbTime(qq.since); }
+      if (qq.before) { parts.push('created < {:before}'); params.before = U.pbTime(qq.before); }
+      return { filter: parts.join(' && '), params: params, sort: '-created', limit: Math.min(200, qint(e, 'limit', 50)) };
     },
   },
 
@@ -307,23 +298,6 @@ const byBase = {
     list: (e) => {
       const c = qstr(e, 'cycle_id');
       return c ? { filter: 'cycle_id = {:c}', params: { c: c }, sort: 'order_idx' } : { sort: 'order_idx' };
-    },
-  },
-
-  // -------- Operating loops (mirror of operations/operating-loops/*.md;
-  // writes go through loops_ext.pb.js so the md files stay source of truth) --
-  loops: {
-    coll: 'loops', roles: { list: 'editor', get: 'editor' },
-    sort: 'number', skip: { create: true, update: true, del: true },
-  },
-  'loop-runs': {
-    coll: 'loop_runs', roles: { list: 'editor', get: 'editor', del: 'editor' },
-    sort: '-created', skip: { create: true, update: true },
-    list: (e, U) => {
-      const qq = q(e); const parts = []; const params = {};
-      if (qq.status) { parts.push('status = {:status}'); params.status = String(qq.status); }
-      if (qq.loop_key) { parts.push('loop_key = {:lk}'); params.lk = String(qq.loop_key); }
-      return { filter: parts.join(' && '), params: params, sort: '-created', limit: qint(e, 'limit', 50) };
     },
   },
 

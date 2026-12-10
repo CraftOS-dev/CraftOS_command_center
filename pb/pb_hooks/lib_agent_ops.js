@@ -198,12 +198,6 @@ function limitRows(res, limit) {
 function csv(v) {
   return String(v || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
 }
-function parseJsonObject(text, what) {
-  var v;
-  try { v = JSON.parse(String(text)); } catch (err) { throw fail(400, what + ' is not valid JSON: ' + err); }
-  if (!v || typeof v !== 'object' || Array.isArray(v)) throw fail(400, what + ' must be a JSON object');
-  return v;
-}
 
 // Read a local UTF-8 file named by an op param (POST ops only: the agent token
 // guards those, so only a credentialed local caller can make the app read one).
@@ -537,6 +531,37 @@ function buildImpl() {
   I['dataroom.sync'] = route('ops_ext', 'dataRoomSync');
   I['metrics.dashboard'] = route('metrics', 'dashboardGet', function (c) { return { query: pick(c.p, ['days']) }; });
   I['metrics.refresh'] = route('metrics', 'refreshPost', function (c) { return { method: 'POST', query: pick(c.p, ['days']) }; });
+  I['metrics.investor-view'] = route('investor', 'overviewGet');
+  // Accounts and access (lib_routes_access.js). People are named by email.
+  function accountId(c) {
+    var em = String(c.p.email || '').trim().toLowerCase();
+    var u = null;
+    try { u = c.e.app.findAuthRecordByEmail('users', em); } catch (err) { u = null; }
+    if (!u) throw fail(404, 'No account with the email "' + em + '" (access.list shows every account)');
+    return u.id;
+  }
+  function withLinkUrl(res) {
+    if (res && res.status === 200 && res.data && res.data.link) {
+      var port = '';
+      try { port = String(JSON.parse(toString($os.readFile($filepath.join(__hooks, '..', '..', 'manifest.json')))).port || ''); } catch (err) { port = ''; }
+      res.data.link.url = 'http://127.0.0.1:' + port + res.data.link.path;
+      res.data.link.forSomeoneElsewhere = 'Append "' + res.data.link.path.slice(1) + '" to the app\'s public share link from CraftBot.';
+    }
+    return res;
+  }
+  I['access.list'] = route('access', 'usersList');
+  I['access.invite'] = function (c) {
+    return withLinkUrl(c.call(R('access').userCreate, { method: 'POST', body: { email: c.p.email, username: c.p.name, role: c.p.role || 'investor' } }));
+  };
+  I['access.setup-link'] = function (c) {
+    return withLinkUrl(c.call(R('access').userSetupLink, { method: 'POST', pathValues: { id: accountId(c) } }));
+  };
+  I['access.set-role'] = function (c) {
+    return c.call(R('access').userSetRole, { method: 'PUT', pathValues: { id: accountId(c) }, body: { role: c.p.role } });
+  };
+  I['access.deactivate'] = function (c) {
+    return c.call(R('access').userDeactivate, { method: 'DELETE', pathValues: { id: accountId(c) } });
+  };
   // Meetings: operations/meetings/*.md in the repo's meeting record format.
   var MEETING_KEYS = ['title', 'date', 'timezone', 'participants', 'purpose', 'source'];
   function meetingName(p) {
@@ -653,66 +678,10 @@ function buildImpl() {
   I['company-os.status'] = route('ops', 'companyOsStatus');
   I['company-os.sync'] = route('ops', 'companyOsSync');
 
-  // Workflows + operating loops
-  add(crudOps('workflows', 'workflows'));
-  I['workflows.trigger'] = function (c) {
-    var id = c.p.id;
-    if (!id && !c.p.key) return { status: 400, data: { detail: 'Pass --key or --id' } };
-    if (!id) id = findBy(c.e.app, 'workflows', 'key', c.p.key, 'Workflow').id;
-    var inputText = textParam(c.p, 'input_json', 'input_file');
-    var input = inputText !== undefined ? parseJsonObject(inputText, 'The input payload') : {};
-    return c.call(R('workflows_ext').workflowTrigger, { method: 'POST', pathValues: { id: id }, body: { input_payload: input } });
-  };
-  var runs = crud('workflow-runs', ['status', 'workflow_key']);
-  I['workflow-runs.list'] = runs.list;
-  I['workflow-runs.get'] = runs.get;
-  I['workflow-runs.update'] = function (c) {
-    var b = omit(c.p, ['id', 'output_json', 'output_file']);
-    var outputText = textParam(c.p, 'output_json', 'output_file');
-    if (outputText !== undefined) b.output_payload = parseJsonObject(outputText, 'The output payload');
-    if (b.status === 'success' || b.status === 'error') b.finished_at = new Date().toISOString().replace('Z', '').replace(/\.\d+/, '');
-    return runs.update(c, b);
-  };
-  I['workflow-runs.delete'] = runs.del;
-  var loops = crud('loops');
-  I['loops.list'] = loops.list;
-  I['loops.get'] = function (c) {
-    var rec = findBy(c.e.app, 'loops', 'loop_key', c.p.key, 'Loop');
-    return loops.get({ p: { id: rec.id }, call: c.call });
-  };
-  I['loops.start'] = route('loops_ext', 'loopStart', function (c) { return { pathValues: { key: c.p.key }, body: pick(c.p, ['scope']) }; });
-  var specOf = function (c) {
-    var text = textParam(c.p, 'spec_json', 'spec_file');
-    if (text === undefined) throw fail(400, 'Pass --spec_json or --spec_file');
-    return parseJsonObject(text, 'The loop spec');
-  };
-  I['loops.create'] = function (c) { return c.call(R('loops_ext').loopCreate, { method: 'POST', body: { spec: specOf(c) } }); };
-  I['loops.edit'] = function (c) {
-    return c.call(R('loops_ext').loopSpecEdit, { method: 'PUT', pathValues: { key: c.p.key }, body: { spec: specOf(c) } });
-  };
-  var loopRuns = crud('loop-runs', ['status', 'loop_key']);
-  I['loop-runs.list'] = loopRuns.list;
-  I['loop-runs.get'] = loopRuns.get;
-  I['loop-runs.advance'] = route('loops_ext', 'runAdvance', function (c) { return { pathValues: { id: c.p.id } }; });
-  I['loop-runs.approve'] = function (c) {
-    var decisions = {};
-    if (c.p.all !== undefined) {
-      (jsonField(c.e.app, 'loop_runs', c.p.id, 'approvals', 'Loop run') || []).forEach(function (a) {
-        if (!a.decision || a.decision === 'pending') decisions[a.id] = c.p.all;
-      });
-    }
-    csv(c.p.approve).forEach(function (id) { decisions[id] = 'approved'; });
-    csv(c.p.reject).forEach(function (id) { decisions[id] = 'rejected'; });
-    var list = Object.keys(decisions).map(function (id) { return { id: id, decision: decisions[id] }; });
-    if (!list.length) return { status: 400, data: { detail: 'Pass --approve, --reject or --all' } };
-    return c.call(R('loops_ext').runApprove, { method: 'POST', pathValues: { id: c.p.id }, body: { decisions: list } });
-  };
-  I['loop-runs.cancel'] = route('loops_ext', 'runCancel', function (c) { return { pathValues: { id: c.p.id } }; });
-  I['loop-runs.delete'] = loopRuns.del;
-
   // Activity, settings, infra
-  var activity = crud('activity', ['kind', 'actor', 'status']);
+  var activity = crud('activity', ['kind', 'actor', 'status', 'source', 'issues', 'q', 'since', 'before']);
   I['activity.list'] = activity.list;
+  I['activity.daily'] = function (c) { return c.call(R('activity').daily, { method: 'GET', query: pick(c.p, ['days', 'tz']) }); };
   I['activity.log'] = function (c) {
     return activity.create(c, {
       actor: c.agent || 'agent', kind: c.p.kind || 'agent.note', target: c.p.target || '',
@@ -788,7 +757,14 @@ function run(e) {
   var typed = typeParams(decl, collectParams(e));
   if (typed.error) return e.json(400, { detail: typed.error, usage: usageOf(decl) });
 
+  // Operations are the agent's surface: the project's agent token, or a
+  // signed-in admin. Anyone else (a share-link visitor, an investor) is refused.
   var agent = callingAgent(e);
+  if (!agent) {
+    var A = require(`${__hooks}/lib_auth.js`);
+    var gate = A.auth(e, 'admin');
+    if (!gate.ok) return e.json(gate.code, { detail: gate.msg });
+  }
   var ctx = {
     e: e,
     p: typed.params,

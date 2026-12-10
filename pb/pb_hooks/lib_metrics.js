@@ -254,9 +254,30 @@ function snapWeb(app, have, day) {
       var d2 = String(fresh[j][0] || '').slice(0, 10);
       if (/^\d{4}-\d{2}-\d{2}$/.test(d2)) put(app, have, 'web.new_visitors', d2, fresh[j][1], 'posthog', false);
     }
+    // Product events per day (the Investor dashboard's users and activation):
+    // a full year on the first run, then the last 7 days so late events settle.
+    var pWindow = Object.keys(have).some(function (k) { return k.indexOf('product.signups|') === 0; }) ? 7 : 365;
+    var product = posthogRows(
+      "SELECT toDate(timestamp) AS day, countIf(event = 'signup_completed') AS signups, " +
+      "countIf(event = 'instance_created') AS instances, countIf(event = 'waitlist_joined') AS waitlist " +
+      'FROM events WHERE timestamp >= now() - INTERVAL ' + pWindow + ' DAY ' +
+      "AND event IN ('signup_completed', 'instance_created', 'waitlist_joined') GROUP BY day ORDER BY day");
+    for (var k = 0; k < product.length; k++) {
+      var d3 = String(product[k][0] || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d3)) continue;
+      put(app, have, 'product.signups', d3, product[k][1], 'posthog', false);
+      put(app, have, 'product.instances', d3, product[k][2], 'posthog', false);
+      put(app, have, 'product.waitlist', d3, product[k][3], 'posthog', false);
+    }
+    // Days with no product events are zero; mark today so a quiet day still counts as measured.
+    if (!have['product.signups|' + day]) {
+      put(app, have, 'product.signups', day, 0, 'posthog', true);
+      put(app, have, 'product.instances', day, 0, 'posthog', true);
+      put(app, have, 'product.waitlist', day, 0, 'posthog', true);
+    }
     var events = posthogRows(
       'SELECT event, count() AS n, count(DISTINCT person_id) AS people FROM events ' +
-      'WHERE timestamp >= now() - INTERVAL 30 DAY GROUP BY event ORDER BY n DESC LIMIT 10');
+      'WHERE timestamp >= now() - INTERVAL 30 DAY GROUP BY event ORDER BY n DESC LIMIT 25');
     var countries = posthogRows(
       'SELECT properties.$geoip_country_code AS country, count(DISTINCT person_id) AS visitors FROM events ' +
       'WHERE timestamp >= now() - INTERVAL 30 DAY AND properties.$geoip_country_code IS NOT NULL ' +
@@ -276,7 +297,7 @@ function snapWeb(app, have, day) {
 function snapshot(app) {
   var U = require(`${__hooks}/lib_util.js`);
   var day = today();
-  var have = existingPoints(app, ['github.', 'social.', 'crm.', 'web.']);
+  var have = existingPoints(app, ['github.', 'social.', 'crm.', 'web.', 'product.']);
   var parts = { github: snapGithub, social: snapSocial, crm: snapCrm, web: snapWeb };
   var state = {};
   var errors = [];
@@ -361,7 +382,8 @@ function dashboard(app, days) {
   var cashMonths = (cf.series || []).filter(function (s) { return s.month >= sinceMonth; }).map(function (s) {
     return { month: s.month, cash: s.cash, income: s.income, expense: s.expense, runway: burn > 0 ? Math.round((s.cash / burn) * 10) / 10 : null };
   });
-  var lastEntry = queryAll(app, 'SELECT max(occurred_at) AS last FROM cash_flow_entries', { last: '' });
+  // IFNULL: max() over an empty ledger is NULL, which the string scan refuses.
+  var lastEntry = queryAll(app, "SELECT IFNULL(max(occurred_at), '') AS last FROM cash_flow_entries", { last: '' });
 
   // GitHub stars per product repo.
   var repos = productRepos(app).map(function (p) {
@@ -454,4 +476,4 @@ function dashboard(app, days) {
   };
 }
 
-module.exports = { snapshot: snapshot, dashboard: dashboard, STATUS_ORDER: STATUS_ORDER };
+module.exports = { snapshot: snapshot, dashboard: dashboard, seriesFor: seriesFor, STATUS_ORDER: STATUS_ORDER };

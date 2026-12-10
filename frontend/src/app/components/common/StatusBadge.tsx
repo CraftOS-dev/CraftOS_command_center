@@ -50,7 +50,7 @@ const MAP: Record<string, BadgeVariant> = {
   // Member
   on_leave: 'warning',
   departed: 'default',
-  // Workflow runs
+  // Runs and sync jobs
   pending: 'default',
   success: 'success',
   error: 'error',

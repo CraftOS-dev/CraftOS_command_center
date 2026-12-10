@@ -62,7 +62,7 @@ function githubStarsSync(e) {
 // GET /xapi/mission/visitors
 function visitors(e) {
   const A = require(`${__hooks}/lib_auth.js`);
-  const a = A.auth(e, 'viewer');
+  const a = A.auth(e, 'viewer', { investor: true });
   if (!a.ok) return e.json(a.code, { detail: a.msg });
   const V = require(`${__hooks}/lib_visitors.js`);
   try {

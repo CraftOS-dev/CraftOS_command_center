@@ -9,6 +9,7 @@
  *
  * What it hides (keep this list in step with the call sites):
  *   - the Money domain (sidebar entry and page)
+ *   - the Investor view (sidebar entry and page)
  *   - Mission Control: the Runway and MRR tiles
  *   - Operations > Metrics / KPIs: the MRR, customers and runway tiles, the
  *     "Revenue and cash" section, and the Stripe and cash-ledger sources

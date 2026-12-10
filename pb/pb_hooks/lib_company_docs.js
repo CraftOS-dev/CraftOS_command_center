@@ -702,7 +702,6 @@ module.exports = {
   readMeeting: readMeeting,
   writeMeeting: writeMeeting,
   deleteMeeting: deleteMeeting,
-  safeRel: safeRel,
   readDoc: readDoc,
   listDir: listDir,
   readAsset: readAsset,

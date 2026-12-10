@@ -1760,7 +1760,7 @@ function InvestorTab() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       <PageHeader
         title="Investor updates"
-        subtitle="One update per month. Trigger the 'Investor update draft' workflow to auto-compose from current numbers."
+        subtitle="One update per month."
         actions={
           canWrite ? (
             <Button
@@ -1871,7 +1871,6 @@ function InvestorTab() {
             value={form.draftMd ?? ''}
             onChange={(e) => setForm({ ...form, draftMd: e.target.value })}
             placeholder="# Investor Update…"
-            hint="Tip: the 'investor_update_draft' workflow pre-fills this with the month's numbers"
           />
           <Textarea label="Highlights" rows={3} value={form.highlights ?? ''} onChange={(e) => setForm({ ...form, highlights: e.target.value })} placeholder="One win per line" />
           <Textarea label="Asks" rows={2} value={form.asks ?? ''} onChange={(e) => setForm({ ...form, asks: e.target.value })} placeholder="One ask per line — intros, hires, feedback" />

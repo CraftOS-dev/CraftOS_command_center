@@ -3,7 +3,7 @@ import { confirm } from './confirm'
 /**
  * SimpleCrudList — workhorse CRUD page used by most domains.
  *
- * Built on PageHeader + FilterPills + Card + ListHeader + ListRow + SlidePanel
+ * Built on PageHeader + FilterPills + Card + ListTable + ListHeader + ListRow + SlidePanel
  * (drawer) + EmptyState. No bare tables, no inline pills, no placeholder text.
  */
 
@@ -14,7 +14,7 @@ import { toast } from 'react-toastify'
 import { Button, Card, EmptyState, Input, Select, Textarea } from '../ui'
 import { useAuth } from '../auth/AuthProvider'
 import { FilterPills, type PillOption } from './FilterPills'
-import { ListHeader, ListRow } from './ListRow'
+import { ListHeader, ListRow, ListTable } from './ListRow'
 import { PageHeader } from './PageHeader'
 import { SlidePanel } from './SlidePanel'
 import { canEdit } from '../../access'
@@ -233,7 +233,8 @@ export function SimpleCrudList<T extends { id: number }>(props: SimpleCrudListPr
         </Card>
       ) : (
         <Card padding="none" style={{ overflow: 'hidden' }}>
-          <ListHeader columns={gridCols}>
+          <ListTable columns={gridCols}>
+          <ListHeader>
             {columns.map((c) => (
               <span key={String(c.key)}>{c.label}</span>
             ))}
@@ -241,7 +242,6 @@ export function SimpleCrudList<T extends { id: number }>(props: SimpleCrudListPr
           {visibleRows.map((row) => (
             <ListRow
               key={row.id}
-              columns={gridCols}
               onClick={() => openEdit(row)}
               actions={
                 canWrite ? (
@@ -280,6 +280,7 @@ export function SimpleCrudList<T extends { id: number }>(props: SimpleCrudListPr
               ))}
             </ListRow>
           ))}
+          </ListTable>
         </Card>
       )}
 

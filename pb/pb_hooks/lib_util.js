@@ -90,8 +90,6 @@ const SPEC = {
   knowledge_digests: { for_date: 't', content_md: 't', sources_json: 'j' },
   knowledge_qa: { question: 't', answer_md: 't', citations_json: 'j', asked_by: 't', asked_at: 't' },
   activity_log: { actor: 't', kind: 't', target: 't', summary: 't', payload: 'j', status: 't' },
-  workflows: { key: 't', name: 't', description: 't', category: 't', side_effects: 't', inline: 'b', enabled: 'b', is_builtin: 'b' },
-  workflow_runs: { workflow_id: 't', workflow_key: 't', triggered_by: 't', status: 't', input_payload: 'j', output_payload: 'j', result_md: 't', error: 't', started_at: 't', finished_at: 't' },
   app_settings: { key: 't', value: 't', description: 't' },
   sync_jobs: { name: 't', interval_min: 'n', enabled: 'b', last_run_at: 't', last_status: 't', last_error: 't' },
   integration_status_cache: { integration_id: 't', connected: 'b', last_checked: 't' },
@@ -139,11 +137,6 @@ const SPEC = {
     op_profit: 'n', vc_funding: 'n', interest: 'n', net_cash_flow: 'n', opening_cash: 'n',
     name: 't', value: 't', unit: 't', source: 't', status: 't', imported_at: 't',
   },
-  loops: {
-    loop_key: 't', number: 'n', name: 't', agent: 't', activation: 't', activation_condition: 't',
-    cadence: 'j', state_refs: 'j', steps: 'j', layout: 'j', instruction: 't', body_md: 't',
-    source_file: 't', next_due_at: 't', imported_at: 't',
-  },
   dev_cycles: {
     product_id: 't', version: 't', status: 't', due_date: 't', owner: 't', notes: 't',
     release_checklist: 'j', attachments: 'j', started_at: 't', released_at: 't',
@@ -151,11 +144,6 @@ const SPEC = {
   cycle_items: {
     cycle_id: 't', product_id: 't', title: 't', kind: 't', priority: 't', status: 't',
     assignee: 't', notes: 't', attachments: 'j', order_idx: 'n',
-  },
-  loop_runs: {
-    loop_id: 't', loop_key: 't', loop_name: 't', scope: 't', status: 't', current_step: 't',
-    step_index: 'n', step_states: 'j', approvals: 'j', result_md: 't', error: 't',
-    triggered_by: 't', started_at: 't', finished_at: 't', advanced_at: 't',
   },
 };
 
@@ -330,24 +318,13 @@ const S = {
     return { id: r.id, question: r.get('question'), answerMd: str(r.get('answer_md')), citations: jget(r, 'citations_json', []), askedBy: str(r.get('asked_by')), askedAt: iso(r.get('asked_at')) };
   },
   activity_log: function (app, r) {
+    const actor = str(r.get('actor')) || 'system';
     return {
-      id: r.id, actor: str(r.get('actor')) || 'system', kind: r.get('kind'), target: str(r.get('target')),
-      summary: str(r.get('summary')), payload: jget(r, 'payload', {}), status: str(r.get('status')) || 'info', createdAt: iso(r.get('created')),
-    };
-  },
-  workflows: function (app, r) {
-    const se = str(r.get('side_effects'));
-    return {
-      id: r.id, key: r.get('key'), name: r.get('name'), description: str(r.get('description')), category: str(r.get('category')) || 'general',
-      sideEffects: se ? se.split(',').filter((x) => x) : [], inline: bool(r.get('inline')), enabled: bool(r.get('enabled')),
-      isBuiltin: bool(r.get('is_builtin')), createdAt: iso(r.get('created')), updatedAt: iso(r.get('updated')),
-    };
-  },
-  workflow_runs: function (app, r) {
-    return {
-      id: r.id, workflowId: str(r.get('workflow_id')) || null, workflowKey: str(r.get('workflow_key')), triggeredBy: str(r.get('triggered_by')),
-      status: str(r.get('status')) || 'pending', inputPayload: jget(r, 'input_payload', {}), outputPayload: jget(r, 'output_payload', {}),
-      resultMd: str(r.get('result_md')), error: str(r.get('error')), startedAt: iso(r.get('started_at')), finishedAt: iso(r.get('finished_at')),
+      id: r.id, actor: actor, source: activitySource(actor), kind: r.get('kind'), target: str(r.get('target')),
+      summary: str(r.get('summary')), payload: jget(r, 'payload', {}), status: str(r.get('status')) || 'info',
+      // Exact UTC with the zone, so browsers show local time and the Activity
+      // feed can page with it as a cursor.
+      createdAt: str(r.get('created')).replace(' ', 'T'),
     };
   },
   app_settings: function (app, r) {
@@ -473,28 +450,6 @@ const S = {
       orderIdx: num(r.get('order_idx')), createdAt: iso(r.get('created')),
     };
   },
-  loops: function (app, r) {
-    return {
-      id: r.id, loopKey: str(r.get('loop_key')), number: num(r.get('number')), name: str(r.get('name')),
-      agent: str(r.get('agent')), activation: str(r.get('activation')) || 'active',
-      activationCondition: str(r.get('activation_condition')),
-      cadence: jget(r, 'cadence', []), stateRefs: jget(r, 'state_refs', []), steps: jget(r, 'steps', []),
-      layout: jget(r, 'layout', {}), instruction: str(r.get('instruction')), bodyMd: str(r.get('body_md')),
-      sourceFile: str(r.get('source_file')), nextDueAt: str(r.get('next_due_at')),
-      importedAt: str(r.get('imported_at')), updatedAt: iso(r.get('updated')),
-    };
-  },
-  loop_runs: function (app, r) {
-    return {
-      id: r.id, loopId: str(r.get('loop_id')), loopKey: str(r.get('loop_key')), loopName: str(r.get('loop_name')),
-      scope: str(r.get('scope')) || 'full', status: str(r.get('status')) || 'pending',
-      currentStep: str(r.get('current_step')), stepIndex: num(r.get('step_index')),
-      stepStates: jget(r, 'step_states', []), approvals: jget(r, 'approvals', []),
-      resultMd: str(r.get('result_md')), error: str(r.get('error')), triggeredBy: str(r.get('triggered_by')),
-      startedAt: str(r.get('started_at')), finishedAt: str(r.get('finished_at')), advancedAt: str(r.get('advanced_at')),
-      createdAt: iso(r.get('created')),
-    };
-  },
 };
 
 function serialize(app, coll, r) {
@@ -533,6 +488,32 @@ function remove(app, coll, id) {
 
 // ---- misc helpers ---------------------------------------------------------
 function safeBody(e) { try { return e.requestInfo().body || {}; } catch { return {}; } }
+
+// Who wrote an activity entry, in the three groups the Activity page charts
+// and filters by. activitySourceFilter is the same rule as a PB filter.
+const SCHEDULER_ACTORS = ['scheduler', 'system'];
+const AGENT_ACTORS = ['agent', 'a2app-cli'];
+function activitySource(actor) {
+  const a = str(actor);
+  if (SCHEDULER_ACTORS.indexOf(a) >= 0) return 'scheduler';
+  if (AGENT_ACTORS.indexOf(a) >= 0 || a.indexOf('agent') === 0) return 'agent';
+  return 'people';
+}
+function activitySourceFilter(source) {
+  const sched = SCHEDULER_ACTORS.map((a) => "actor = '" + a + "'").join(' || ');
+  const agent = AGENT_ACTORS.map((a) => "actor = '" + a + "'").join(' || ') + " || actor ~ 'agent%'";
+  if (source === 'scheduler') return '(' + sched + ')';
+  if (source === 'agent') return '(' + agent + ')';
+  if (source === 'people') {
+    return '(' + SCHEDULER_ACTORS.concat(AGENT_ACTORS).map((a) => "actor != '" + a + "'").join(' && ') + " && actor !~ 'agent%')";
+  }
+  return '';
+}
+// An ISO timestamp from a client ("2026-12-06T06:23:58.300Z") in the form
+// PocketBase stores ("2026-12-06 06:23:58.300Z"), for created comparisons.
+function pbTime(v) {
+  return str(v).trim().replace('T', ' ');
+}
 
 function activity(app, o) {
   try {
@@ -577,5 +558,5 @@ function singleton(app, coll) {
 module.exports = {
   camelToSnake, normalizeBody, num, str, bool, iso, nowIso, todayStr, jget, setFields,
   serialize, list, getById, create, update, remove, safeBody, activity, getSetting, setSetting,
-  firstOrNull, singleton, SPEC, S,
+  firstOrNull, singleton, SPEC, S, activitySource, activitySourceFilter, pbTime,
 };

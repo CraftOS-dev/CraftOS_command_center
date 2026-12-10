@@ -69,7 +69,7 @@ export function Product({
       title={productName ? `Product · ${productName}` : 'Product'}
       tabs={[
         { key: 'dashboard', label: 'Dashboard', render: () => <DashboardTab productId={productId} onProductsChanged={onProductsChanged} /> },
-        { key: 'roadmap', label: 'Roadmap', render: () => <ProductRoadmapTab productId={productId} /> },
+        { key: 'roadmap', label: 'Roadmap', render: () => <ProductRoadmapTab productId={productId} productName={productName} /> },
         { key: 'board', label: 'GitHub board', render: () => <GithubBoardTab productId={productId} /> },
         { key: 'cycle', label: 'Development Cycle', render: () => <DevCycleTab productId={productId} /> },
         { key: 'sprint', label: 'Sprint', render: () => <SprintTab productId={productId} /> },

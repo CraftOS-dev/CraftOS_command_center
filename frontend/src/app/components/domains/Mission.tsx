@@ -37,7 +37,7 @@ import { VisitorGlobe } from '../viz/VisitorGlobe'
 import { useAuth } from '../auth/AuthProvider'
 import { api } from '../../api'
 import type { MissionOverview, RoadmapItem, RoadmapStatus } from '../../types'
-import { canEdit, canAccessDomain } from '../../access'
+import { canEdit, canAccessDomain, isInvestor } from '../../access'
 import { OpsTasksTab } from './Operations'
 import { PresentationToggle, Sensitive } from '../../presentation'
 
@@ -93,10 +93,13 @@ export function Mission({ onOpenTodos }: { onOpenTodos?: () => void }) {
         title="Mission Control"
         subtitle={`Updated ${new Date(o.asOf).toLocaleTimeString()} · ${o.today}`}
         actions={
-          <>
-            <CompanyOsSyncBadge />
-            <PresentationToggle />
-          </>
+          // Investor accounts see the page without the team's repo sync and presentation controls.
+          isInvestor(user) ? undefined : (
+            <>
+              <CompanyOsSyncBadge />
+              <PresentationToggle />
+            </>
+          )
         }
       />
 

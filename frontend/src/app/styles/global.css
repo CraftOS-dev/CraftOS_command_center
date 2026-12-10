@@ -372,15 +372,6 @@ body {
   }
 }
 
-/* Workflows > Loops — pulsing outline on the step currently executing */
-@keyframes loopStepPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.45); }
-  50% { box-shadow: 0 0 0 7px rgba(59, 130, 246, 0); }
-}
-.loop-step-running {
-  animation: loopStepPulse 1.6s ease-in-out infinite;
-}
-
 /* Operations > Meetings: meeting list + the open meeting as an editable page */
 .mt-group {
   padding: 12px 12px 4px;
@@ -650,3 +641,247 @@ html:root[data-theme="light"] {
 .presentation-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .mx-tiles.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 600px) { .mx-tiles.is-three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Investor view (InvestorView.tsx): one summary page, inside the app and in
+   investor mode; reuses the Metrics page's mx-* cards, tiles and charts. */
+.iv-page { display: flex; flex-direction: column; gap: 20px; transition: opacity 0.2s ease; }
+.iv-page.is-dim { opacity: 0.6; }
+.iv-section { display: flex; flex-direction: column; gap: 12px; }
+.iv-shell { min-height: 100vh; padding: 24px 16px 48px; background: var(--bg-primary); }
+.iv-shell-inner { max-width: 1120px; margin: 0 auto; }
+.iv-bar { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border-secondary); }
+.iv-brand { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.iv-brand-name { font-size: 26px; font-weight: 650; line-height: 1.2; color: var(--text-primary); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.iv-brand-sub { font-size: 13px; color: var(--text-secondary); }
+.iv-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.iv-print-only { display: none; }
+.iv-label { margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.iv-text { font-size: 14px; line-height: 1.55; color: var(--text-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
+.iv-update-cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.iv-grid-2 { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.iv-split { display: grid; gap: 12px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+@media screen and (max-width: 900px) { .iv-grid-2, .iv-split { grid-template-columns: minmax(0, 1fr); } }
+.iv-axis { font-size: 12px; fill: var(--text-muted); font-variant-numeric: tabular-nums; }
+.iv-axis.is-now, .iv-axis.is-strong { fill: var(--text-primary); font-weight: 600; }
+.iv-key-dash { display: inline-block; width: 12px; flex: 0 0 12px; border-top: 2px dashed var(--text-muted); }
+.iv-rm { gap: 0; padding: 0 16px; }
+.iv-rm-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, 1.4fr)); gap: 20px; padding: 14px 0; border-top: 1px solid var(--border-secondary); }
+.iv-rm-head { padding: 10px 0; border-top: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.iv-rm-name { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.iv-rm-title { font-size: 14px; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.iv-rm-cell { min-width: 0; }
+.iv-rm-cell-label { display: none; }
+.iv-rm-note { margin-bottom: 4px; font-size: 12px; color: var(--text-muted); }
+.iv-none { font-size: 13px; color: var(--text-muted); }
+@media screen and (max-width: 900px) {
+  .iv-rm-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .iv-rm-head { display: none; }
+  .iv-rm-head + .iv-rm-row { border-top: 0; }
+  .iv-rm-cell-label { display: block; }
+  .iv-rm-note { display: none; }
+}
+.iv-meter { height: 8px; }
+.iv-meter .mx-meter-fill { height: 8px; }
+.iv-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.iv-list li { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 13px; line-height: 1.45; color: var(--text-primary); overflow-wrap: anywhere; }
+.iv-dot { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; transform: translateY(-1px); }
+.iv-list li.iv-more { padding-left: 16px; font-size: 12px; color: var(--text-muted); }
+.iv-goal { display: flex; flex-direction: column; gap: 8px; }
+.iv-goal + .iv-goal { padding-top: 12px; border-top: 1px solid var(--border-secondary); }
+.iv-goal-title { font-size: 14px; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.iv-kr { display: flex; flex-direction: column; gap: 4px; }
+.iv-kr-head { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-secondary); }
+.iv-kr-head > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.iv-kr-num { flex-shrink: 0; color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.iv-kr .mx-meter { margin-top: 0; }
+.iv-team { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.iv-team li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 13px; border-top: 1px solid var(--border-secondary); }
+.iv-team li:first-child { border-top: 0; padding-top: 0; }
+.iv-team-name { min-width: 0; color: var(--text-primary); font-weight: 600; overflow-wrap: anywhere; }
+.iv-team-role { flex-shrink: 0; color: var(--text-secondary); }
+.iv-sources { padding-top: 12px; border-top: 1px solid var(--border-secondary); }
+
+/* Investor dashboard: grouped tiles that open in the explorer below. */
+.iv-groups { display: grid; gap: 16px 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media screen and (max-width: 1000px) { .iv-groups { grid-template-columns: minmax(0, 1fr); } }
+.iv-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.iv-group-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.iv-group-tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.iv-tile {
+  appearance: none; width: 100%; margin: 0; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+.iv-tile:hover { box-shadow: inset 0 0 0 1px var(--text-muted); }
+.iv-tile.is-on { box-shadow: inset 0 0 0 1.5px var(--color-primary); }
+.iv-tile:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.iv-tile .mx-tile-value { overflow-wrap: anywhere; }
+.iv-tile-spacer { display: block; height: 30px; }
+.iv-explorer-scope { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.iv-explorer-summary { margin: 0; max-width: 80ch; font-size: 14px; line-height: 1.55; color: var(--text-secondary); }
+.iv-explorer-body { animation: ivFade 200ms ease-out; }
+@keyframes ivFade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .iv-explorer-body { animation: none; } }
+
+/* Investor shell (InvestorShell.tsx): an investor account's top bar and pages. */
+.ivs { min-height: 100vh; background: var(--bg-primary); }
+.ivs-bar { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg-primary); border-bottom: 1px solid var(--border-primary); }
+.ivs-bar-inner { display: flex; align-items: center; gap: 20px; max-width: 1360px; height: 52px; margin: 0 auto; padding: 0 20px; }
+.ivs-brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-shrink: 1; }
+.ivs-name { font-size: 15px; font-weight: 650; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ivs-tag { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.ivs-tabs { display: flex; flex: 1; justify-content: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.ivs-tab {
+  display: inline-flex; align-items: center; gap: 6px; height: 52px; padding: 0 12px;
+  border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 500;
+  white-space: nowrap; cursor: pointer; transition: color 0.15s ease, box-shadow 0.15s ease;
+}
+.ivs-tab:hover { color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--border-primary); }
+.ivs-tab.is-on { color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--color-primary); }
+.ivs-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.ivs-user { flex-shrink: 0; }
+.ivs-main { padding: 20px; }
+.ivs-page { max-width: 1320px; margin: 0 auto; animation: pageIn 280ms var(--ease-out-expo); }
+@media (max-width: 760px) {
+  .ivs-bar-inner { flex-wrap: wrap; height: auto; gap: 0 12px; padding: 8px 12px 0; }
+  .ivs-brand { flex: 1; }
+  .ivs-tag { display: none; }
+  .ivs-tabs { order: 3; flex-basis: 100%; justify-content: flex-start; }
+  .ivs-tab { height: 44px; }
+  .ivs-main { padding: 12px; }
+}
+
+/* Save as PDF: only the Investor view prints, on white, without app chrome. */
+@media print {
+  body.iv-printable aside,
+  body.iv-printable nav,
+  body.iv-printable .Toastify,
+  body.iv-printable .iv-no-print { display: none !important; }
+  body.iv-printable main { padding: 0 !important; }
+  body.iv-printable main > div { max-width: none !important; animation: none !important; }
+  body.iv-printable .iv-shell { min-height: 0; padding: 0; }
+  body.iv-printable .iv-print-only { display: flex; }
+  html, body.iv-printable, body.iv-printable .app, body.iv-printable .iv-shell { background: #fff !important; }
+  .iv-print-root {
+    --bg-primary: #fff; --bg-secondary: #fff; --bg-tertiary: #f4f4f5;
+    --text-primary: #111; --text-secondary: #3f3f46; --text-muted: #71717a;
+    --border-primary: #d4d4d8; --border-secondary: #e4e4e7;
+    color-scheme: light;
+  }
+  .iv-print-root .mx-card, .iv-print-root .mx-tile, .iv-print-root .iv-rm-row { break-inside: avoid; }
+  .iv-print-root .iv-rm { break-inside: auto; }
+  /* Bars, dots and legend keys are backgrounds; print them. Charts were drawn
+     at the screen's width, so scale them to the page. */
+  .iv-print-root { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Keep borders that sit on the right margin from being clipped by rounding. */
+  .iv-print-root { padding: 0 1px; }
+  .iv-print-root .mx-chart { height: auto !important; }
+  .iv-print-root .mx-chart svg { width: 100%; height: auto; }
+  .iv-print-root .mx-tile > div[style] { height: auto !important; }
+  .iv-print-root .mx-tile > div[style] > svg { width: 100%; height: auto; }
+  .iv-print-root .mx-section-title { break-after: avoid; }
+}
+
+/* Activity: toolbar, day chart, day-grouped feed (components/domains/Activity.tsx).
+   Rows share one grid: time | source mark | who + what | kind. */
+.act-page { display: flex; flex-direction: column; gap: 16px; }
+.act-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.act-search {
+  display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 10px; flex: 1 1 220px; max-width: 320px;
+  border: 1px solid var(--border-primary); border-radius: var(--radius-md); background: var(--bg-secondary); color: var(--text-muted);
+}
+.act-search:focus-within { border-color: var(--color-primary); }
+.act-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: 13px; color: var(--text-primary); }
+.act-search input::placeholder { color: var(--text-muted); }
+.act-search-clear { display: grid; place-items: center; width: 20px; height: 20px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; }
+.act-search-clear:hover { color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+.act-toggle, .act-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--border-primary); border-radius: var(--radius-md); background: var(--bg-secondary);
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500; color: var(--text-secondary);
+}
+.act-toggle:hover, .act-chip:hover { background: color-mix(in srgb, var(--text-primary) 7%, var(--bg-secondary)); color: var(--text-primary); }
+.act-toggle.is-on { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-primary); }
+.act-chip { background: var(--bg-tertiary); color: var(--text-primary); max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.act-chip-key { color: var(--text-muted); font-weight: 500; }
+.act-chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.act-chart-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.act-chart-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.act-chart svg { display: block; outline: none; }
+.act-chart svg:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.act-slot { cursor: pointer; }
+.act-axis { font-size: 11px; fill: var(--text-muted); font-variant-numeric: tabular-nums; }
+.act-feed {
+  background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+  --act-indent: 124px;
+}
+.act-day {
+  position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 6px 16px; background: var(--bg-tertiary); border-bottom: 1px solid var(--border-secondary);
+  font-size: 12px; font-weight: 600; color: var(--text-secondary);
+}
+.act-day-count { font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.act-row {
+  display: grid; grid-template-columns: 64px 20px minmax(0, 1fr) auto; column-gap: 12px; align-items: center;
+  min-height: 40px; padding: 6px 16px; border-bottom: 1px solid var(--border-secondary);
+  font-size: 13px; color: var(--text-primary); cursor: pointer; outline: none;
+}
+.act-row:hover { background: color-mix(in srgb, var(--text-primary) 4%, transparent); }
+.act-row:focus-visible { box-shadow: inset 2px 0 0 var(--color-primary); }
+.act-row.is-open { background: color-mix(in srgb, var(--text-primary) 6%, transparent); }
+.act-row.is-nested { min-height: 32px; padding-top: 4px; padding-bottom: 4px; }
+.act-run { background: color-mix(in srgb, var(--text-primary) 2.5%, transparent); }
+.act-time { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.act-mark {
+  display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font-size: 11px; font-weight: 700; color: var(--act-c); background: color-mix(in srgb, var(--act-c) 16%, transparent);
+}
+.act-body { display: grid; grid-template-columns: minmax(72px, 136px) minmax(0, 1fr); column-gap: 12px; align-items: center; min-width: 0; }
+.act-who { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-what { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.act-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-count { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.act-count svg { transition: transform var(--transition-fast); }
+.act-count svg.is-open { transform: rotate(90deg); }
+.act-status { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-size: 12px; font-weight: 600; }
+.act-status.is-error svg { color: var(--color-error); }
+.act-status.is-warning svg { color: var(--color-warning); }
+.act-kind {
+  max-width: 200px; padding: 2px 0; border: none; background: transparent; cursor: pointer; text-align: right;
+  font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.act-kind:hover { color: var(--text-primary); text-decoration: underline; }
+.act-details {
+  padding: 8px 16px 14px var(--act-indent); border-bottom: 1px solid var(--border-secondary);
+  background: color-mix(in srgb, var(--text-primary) 2.5%, transparent); font-size: 13px;
+}
+.act-details dl { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+.act-details dt { font-size: 12px; color: var(--text-muted); line-height: 20px; }
+.act-details dd { margin: 0; line-height: 20px; color: var(--text-primary); overflow-wrap: anywhere; }
+.act-dim { color: var(--text-muted); }
+.act-mono { font-family: var(--font-mono); font-size: 12px; }
+.act-payload {
+  margin: 10px 0 0; padding: 10px 12px; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--bg-primary); border: 1px solid var(--border-secondary); font: 12px/1.5 var(--font-mono); color: var(--text-secondary);
+}
+.act-more { padding: 12px 16px; min-height: 16px; text-align: center; font-size: 12px; color: var(--text-muted); }
+@media (max-width: 640px) {
+  .act-feed { --act-indent: 16px; }
+  .act-row { grid-template-columns: 52px 20px minmax(0, 1fr); column-gap: 10px; }
+  .act-kind { display: none; }
+  .act-body { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .act-who:empty { display: none; }
+  .act-what { flex-wrap: wrap; row-gap: 2px; }
+  .act-search { max-width: none; }
+}
+
+/* Roadmap canvas in full screen (components/viz/NodeGraph.tsx). Rendered into
+   <body> at the sticky layer: over the app chrome, under side panels and
+   dialogs, which open after it and so stack above. */
+.ng-full { position: fixed; inset: 0; z-index: var(--z-sticky); display: flex; flex-direction: column; background: var(--bg-primary); }
+.ng-full-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  min-height: 52px; padding: 8px 16px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-primary);
+}
+.ng-full-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.ng-full-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ng-full-area { flex: 1; min-height: 0; }

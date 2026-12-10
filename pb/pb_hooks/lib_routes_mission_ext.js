@@ -9,7 +9,7 @@
 function overview(e) {
   const U = require(`${__hooks}/lib_util.js`);
   const A = require(`${__hooks}/lib_auth.js`);
-  const a = A.auth(e, 'viewer');
+  const a = A.auth(e, 'viewer', { investor: true });
   if (!a.ok) return e.json(a.code, { detail: a.msg });
 
   try {
@@ -140,4 +140,61 @@ function overview(e) {
   }
 }
 
-module.exports = { overview };
+// GET /xapi/calendar/feed: everything Mission's calendar draws, as
+// [{id, date, title, type, description, sourceId}]. Compliance deadlines are
+// admin data (crud_cfg compliance-items), so only an admin's feed has them.
+function calendarFeed(e) {
+  const A = require(`${__hooks}/lib_auth.js`);
+  const a = A.auth(e, 'viewer', { investor: true });
+  if (!a.ok) return e.json(a.code, { detail: a.msg });
+  const rows = (coll, filter, sort) => {
+    try { return e.app.findRecordsByFilter(coll, filter, sort, 0, 0).filter(Boolean); } catch (err) { return []; }
+  };
+  const s = (r, k) => String(r.get(k) || '');
+  const out = [];
+  rows('roadmap_items', "target_date != ''", 'target_date').forEach((r) => {
+    out.push({ id: 'roadmap-' + r.id, date: s(r, 'target_date').slice(0, 10), title: s(r, 'title'), type: 'roadmap', description: s(r, 'description'), sourceId: r.id });
+  });
+  if (String(a.user.get('role')) === 'admin') {
+    rows('compliance_items', "due_date != ''", 'due_date').forEach((r) => {
+      out.push({ id: 'compliance-' + r.id, date: s(r, 'due_date').slice(0, 10), title: s(r, 'name'), type: 'compliance', description: s(r, 'notes'), sourceId: r.id });
+    });
+  }
+  rows('calendar_events', "event_date != ''", 'event_date').forEach((r) => {
+    out.push({ id: 'custom-' + r.id, date: s(r, 'event_date').slice(0, 10), title: s(r, 'title'), type: 'custom', description: s(r, 'description'), sourceId: r.id });
+  });
+  return e.json(200, out);
+}
+
+// POST /xapi/calendar/events {title, event_date, description}
+function calendarCreate(e) {
+  const A = require(`${__hooks}/lib_auth.js`);
+  const U = require(`${__hooks}/lib_util.js`);
+  const a = A.auth(e, 'editor');
+  if (!a.ok) return e.json(a.code, { detail: a.msg });
+  const b = U.safeBody(e);
+  const title = U.str(b.title).trim();
+  const day = U.str(b.event_date).trim();
+  if (!title) return e.json(400, { detail: 'title is required' });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return e.json(400, { detail: 'event_date must be YYYY-MM-DD' });
+  const rec = new Record(e.app.findCollectionByNameOrId('calendar_events'));
+  rec.set('title', title);
+  rec.set('event_date', day);
+  rec.set('description', U.str(b.description).trim());
+  rec.set('event_type', 'custom');
+  try { e.app.save(rec); } catch (err) { return e.json(400, { detail: String(err) }); }
+  return e.json(200, { id: rec.id, title: title, eventDate: day });
+}
+
+// DELETE /xapi/calendar/events/{id}
+function calendarDelete(e) {
+  const A = require(`${__hooks}/lib_auth.js`);
+  const a = A.auth(e, 'editor');
+  if (!a.ok) return e.json(a.code, { detail: a.msg });
+  let rec;
+  try { rec = e.app.findRecordById('calendar_events', e.request.pathValue('id')); } catch (err) { return e.json(404, { detail: 'Event not found' }); }
+  e.app.delete(rec);
+  return e.json(200, { status: 'deleted' });
+}
+
+module.exports = { overview, calendarFeed, calendarCreate, calendarDelete };

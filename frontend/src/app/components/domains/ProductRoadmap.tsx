@@ -35,13 +35,13 @@ function isoWeek(date: Date): number {
   return Math.ceil(((d.getTime() - yearStart.getTime()) / 86_400_000 + 1) / 7)
 }
 
-export function ProductRoadmapTab({ productId }: { productId: number | null }) {
+export function ProductRoadmapTab({ productId, productName }: { productId: number | null; productName?: string }) {
   const { user } = useAuth()
   const canWrite = canEdit(user)
   const [rows, setRows] = useCachedState<RoadmapItem[]>(`roadmap:${productId}`, [])
   const [dividers, setDividers] = useCachedState<RoadmapDivider[]>(`roadmap-dividers:${productId}`, [])
   const [loading, setLoading] = useState(true)
-  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [editingId, setEditingId] = useState<number | null>(null)
   const [renamingId, setRenamingId] = useState<number | null>(null)
   const [editForm, setEditForm] = useState<Partial<RoadmapItem>>({})
@@ -202,7 +202,7 @@ export function ProductRoadmapTab({ productId }: { productId: number | null }) {
           productId,
         } as any)
         await load()
-        setSelectedId(created.id)
+        setSelectedIds([created.id])
         setRenamingId(created.id)
       } catch (e: any) {
         toast.error(e?.message)
@@ -239,18 +239,18 @@ export function ProductRoadmapTab({ productId }: { productId: number | null }) {
     [rows, load],
   )
   const onDeleteSelected = useCallback(async () => {
-    if (selectedId == null) return
-    const r = rows.find((x) => x.id === selectedId)
-    if (!r) return
-    if (!await confirm(`Delete feature "${r.title}"?`)) return
+    const targets = rows.filter((x) => selectedIds.includes(x.id))
+    if (!targets.length) return
+    if (!await confirm(targets.length === 1 ? `Delete feature "${targets[0].title}"?` : `Delete ${targets.length} features?`)) return
     try {
-      await api.deleteRoadmap(r.id)
-      setSelectedId(null)
+      for (const r of targets) await api.deleteRoadmap(r.id)
+      setSelectedIds([])
       await load()
     } catch (e: any) {
       toast.error(e?.message)
+      await load()
     }
-  }, [selectedId, rows, load])
+  }, [selectedIds, rows, load])
 
   const editingItem = editingId != null ? rows.find((r) => r.id === editingId) || null : null
 
@@ -264,18 +264,19 @@ export function ProductRoadmapTab({ productId }: { productId: number | null }) {
     )
   }
 
+  // Shown in the page header and again in the canvas's full-screen bar.
+  const headerActions = canWrite ? (
+    <Button icon={<FiColumns size={14} />} variant="secondary" onClick={addDivider}>
+      Add work week
+    </Button>
+  ) : undefined
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       <PageHeader
         title="Product roadmap"
         subtitle="Features for this product, split into work-week columns. Drag a WW label (or its dashed line) to move the boundary, double-click the label to rename, drag cards between columns as plans shift. Tie a feature to a GitHub issue or PR from its details."
-        actions={
-          canWrite ? (
-            <Button icon={<FiColumns size={14} />} variant="secondary" onClick={addDivider}>
-              Add work week
-            </Button>
-          ) : undefined
-        }
+        actions={headerActions}
       />
 
       {loading && rows.length === 0 ? (
@@ -285,12 +286,14 @@ export function ProductRoadmapTab({ productId }: { productId: number | null }) {
       ) : (
         <NodeGraph
           nodes={graphNodes}
-          selectedId={selectedId}
+          selectedIds={selectedIds}
           height={640}
           nodeWidth={220}
           nodeHeight={92}
           canEdit={canWrite}
           entityLabel="feature"
+          title={productName ? `${productName} roadmap` : 'Product roadmap'}
+          headerActions={headerActions}
           dividers={dividers}
           onDividersChange={canWrite ? saveDividers : undefined}
           renderNode={({ node, width, height, selected, hover }) => {
@@ -319,7 +322,7 @@ export function ProductRoadmapTab({ productId }: { productId: number | null }) {
           onMove={onMoveNode}
           onConnect={onConnect}
           onDisconnect={onDisconnect}
-          onSelect={setSelectedId}
+          onSelect={setSelectedIds}
           onAddAt={canWrite ? onAddAt : undefined}
           onDeleteSelected={onDeleteSelected}
         />
@@ -340,7 +343,7 @@ export function ProductRoadmapTab({ productId }: { productId: number | null }) {
                   if (!await confirm(`Delete "${editingItem.title}"?`)) return
                   await api.deleteRoadmap(editingItem.id)
                   setEditingId(null)
-                  setSelectedId(null)
+                  setSelectedIds([])
                   await load()
                 }}
               >
@@ -462,7 +465,7 @@ export function ProductRoadmapTab({ productId }: { productId: number | null }) {
               parents={editingItem.prerequisiteIds || []}
               onRemove={(pid) => onDisconnect(pid, editingItem.id)}
               onSelectNode={(id) => {
-                setSelectedId(id)
+                setSelectedIds([id])
                 setEditingId(id)
               }}
             />

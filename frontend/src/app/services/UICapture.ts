@@ -16,6 +16,7 @@
  */
 
 import html2canvas from 'html2canvas'
+import { authService } from './AuthService'
 
 export interface UISnapshot {
   htmlStructure: string | null
@@ -51,6 +52,8 @@ export class UICapture {
   private backendUrl: string = ''
   private registeredComponents: Map<string, Record<string, unknown>> = new Map()
   private initialized: boolean = false
+  // Only a signed-in team member's screen is captured (AuthProvider sets it).
+  private enabled: boolean = false
   private pendingCapture: number | null = null
   private debounceMs: number = 100
 
@@ -81,6 +84,13 @@ export class UICapture {
 
     // Listen for user interactions (debounced)
     this.setupEventListeners()
+  }
+
+  /** Turns capture on for a signed-in team member, off for anyone else. */
+  setEnabled(on: boolean): void {
+    const was = this.enabled
+    this.enabled = on
+    if (on && !was && this.initialized) this.capture()
   }
 
   /**
@@ -117,7 +127,7 @@ export class UICapture {
    * Call this after state changes to update the snapshot.
    */
   async capture(): Promise<void> {
-    if (!this.initialized || !this.backendUrl) {
+    if (!this.initialized || !this.backendUrl || !this.enabled) {
       return
     }
 
@@ -181,9 +191,8 @@ export class UICapture {
    * POST snapshot to backend
    */
   private async postSnapshot(snapshot: Omit<UISnapshot, 'timestamp'>): Promise<void> {
-    const response = await fetch(`${this.backendUrl}/ui-snapshot`, {
+    const response = await authService.authFetch(`${this.backendUrl}/ui-snapshot`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(snapshot),
     })
 
@@ -214,9 +223,9 @@ export class UICapture {
 
       const imageData = canvas.toDataURL('image/png').split(',')[1]
 
-      await fetch(`${this.backendUrl}/ui-screenshot`, {
+      if (!this.enabled) return
+      await authService.authFetch(`${this.backendUrl}/ui-screenshot`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           imageData,
           width: canvas.width,

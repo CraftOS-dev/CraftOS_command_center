@@ -2715,6 +2715,14 @@
       }
     },
     {
+      "name": "metrics.investor-view",
+      "description": "The Investor dashboard's data (the page investor accounts see): latest investor update marked Sent (highlights, asks); MRR, ARR and paying customers by month; cash on hand, average monthly burn, runway, projected cash-out month and money in/out per month; full daily series of website visitors, new visitors, pageviews, signups, instances created, waitlist joins, GitHub stars (main repo) and total followers; the 30-day funnel (visited, waitlist, signed up, created an instance); top visitor countries; roadmap by product for this quarter; this quarter's goals with key results; team; and source freshness.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "metrics",
+      "params": {}
+    },
+    {
       "name": "meetings.list",
       "description": "List meeting notes (Operations > Meetings), newest meeting date first: name, title, date, participants, purpose and a body excerpt.",
       "destructive": false,
@@ -4273,441 +4281,8 @@
       "params": {}
     },
     {
-      "name": "workflows.list",
-      "description": "List workflows.",
-      "destructive": false,
-      "readOnly": true,
-      "module": "workflows",
-      "params": {
-        "limit": {
-          "type": "number",
-          "description": "Return at most this many rows."
-        }
-      }
-    },
-    {
-      "name": "workflows.get",
-      "description": "Get one workflow by id.",
-      "destructive": false,
-      "readOnly": true,
-      "module": "workflows",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true,
-          "description": "Record id (from the matching list op)."
-        }
-      }
-    },
-    {
-      "name": "workflows.create",
-      "description": "Create a workflow.",
-      "destructive": false,
-      "module": "workflows",
-      "params": {
-        "key": {
-          "type": "string",
-          "required": true,
-          "description": "Unique key (snake_case)."
-        },
-        "name": {
-          "type": "string",
-          "required": true,
-          "description": "Name."
-        },
-        "description": {
-          "type": "string",
-          "description": "What it does."
-        },
-        "category": {
-          "type": "enum",
-          "values": [
-            "growth",
-            "product",
-            "people",
-            "money",
-            "strategy",
-            "knowledge",
-            "general"
-          ],
-          "description": "Category."
-        },
-        "side_effects": {
-          "type": "string",
-          "description": "Side effects to know about."
-        },
-        "inline": {
-          "type": "boolean",
-          "description": "Runs in the app when triggered (true) or waits for an agent (false)."
-        },
-        "enabled": {
-          "type": "boolean",
-          "description": "Enabled."
-        }
-      }
-    },
-    {
-      "name": "workflows.update",
-      "description": "Update a workflow; only the params you pass change.",
-      "destructive": false,
-      "module": "workflows",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true,
-          "description": "Record id (from the matching list op)."
-        },
-        "key": {
-          "type": "string",
-          "description": "Unique key (snake_case)."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name."
-        },
-        "description": {
-          "type": "string",
-          "description": "What it does."
-        },
-        "category": {
-          "type": "enum",
-          "values": [
-            "growth",
-            "product",
-            "people",
-            "money",
-            "strategy",
-            "knowledge",
-            "general"
-          ],
-          "description": "Category."
-        },
-        "side_effects": {
-          "type": "string",
-          "description": "Side effects to know about."
-        },
-        "inline": {
-          "type": "boolean",
-          "description": "Runs in the app when triggered (true) or waits for an agent (false)."
-        },
-        "enabled": {
-          "type": "boolean",
-          "description": "Enabled."
-        }
-      }
-    },
-    {
-      "name": "workflows.delete",
-      "description": "Delete a workflow.",
-      "destructive": true,
-      "module": "workflows",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true,
-          "description": "Record id (from the matching list op)."
-        }
-      }
-    },
-    {
-      "name": "workflows.trigger",
-      "description": "Trigger a workflow.",
-      "destructive": false,
-      "module": "workflows",
-      "params": {
-        "key": {
-          "type": "string",
-          "description": "Workflow key (or pass id)."
-        },
-        "id": {
-          "type": "string",
-          "description": "Workflow id (or pass key)."
-        },
-        "input_json": {
-          "type": "string",
-          "description": "Input payload as a JSON object string."
-        },
-        "input_file": {
-          "type": "string",
-          "description": "Absolute path to a local JSON file holding the input payload (use instead of input_json)."
-        }
-      }
-    },
-    {
-      "name": "workflow-runs.list",
-      "description": "List workflow runs, newest first.",
-      "destructive": false,
-      "readOnly": true,
-      "module": "workflow-runs",
-      "params": {
-        "status": {
-          "type": "enum",
-          "values": [
-            "pending",
-            "running",
-            "success",
-            "error"
-          ],
-          "description": "Only runs with this status."
-        },
-        "workflow_key": {
-          "type": "string",
-          "description": "Only this workflow's runs."
-        },
-        "limit": {
-          "type": "number",
-          "description": "Return at most this many rows."
-        }
-      }
-    },
-    {
-      "name": "workflow-runs.get",
-      "description": "Get one workflow run.",
-      "destructive": false,
-      "readOnly": true,
-      "module": "workflow-runs",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true,
-          "description": "Record id (from the matching list op)."
-        }
-      }
-    },
-    {
-      "name": "workflow-runs.update",
-      "description": "Report progress or the result of a workflow run (e.g.",
-      "destructive": false,
-      "module": "workflow-runs",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true,
-          "description": "Record id (from the matching list op)."
-        },
-        "status": {
-          "type": "enum",
-          "values": [
-            "pending",
-            "running",
-            "success",
-            "error"
-          ],
-          "description": "Status."
-        },
-        "result_md": {
-          "type": "string",
-          "description": "Result (markdown)."
-        },
-        "error": {
-          "type": "string",
-          "description": "Error message."
-        },
-        "output_json": {
-          "type": "string",
-          "description": "Output payload as a JSON object string."
-        },
-        "output_file": {
-          "type": "string",
-          "description": "Absolute path to a local JSON file holding the output payload (use instead of output_json)."
-        }
-      }
-    },
-    {
-      "name": "workflow-runs.delete",
-      "description": "Delete a workflow run.",
-      "destructive": true,
-      "module": "workflow-runs",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true,
-          "description": "Record id (from the matching list op)."
-        }
-      }
-    },
-    {
-      "name": "loops.list",
-      "description": "List operating loops (from operations/operating-loops/*.md).",
-      "destructive": false,
-      "readOnly": true,
-      "module": "loops",
-      "params": {}
-    },
-    {
-      "name": "loops.get",
-      "description": "Get one operating loop with its steps and instruction.",
-      "destructive": false,
-      "readOnly": true,
-      "module": "loops",
-      "params": {
-        "key": {
-          "type": "string",
-          "required": true,
-          "description": "Loop key, e.g. loop-01-weekly-review."
-        }
-      }
-    },
-    {
-      "name": "loops.start",
-      "description": "Start a run of an active operating loop (its first step runs immediately).",
-      "destructive": false,
-      "module": "loops",
-      "params": {
-        "key": {
-          "type": "string",
-          "required": true,
-          "description": "Loop key."
-        },
-        "scope": {
-          "type": "string",
-          "description": "Run scope (default full)."
-        }
-      }
-    },
-    {
-      "name": "loops.create",
-      "description": "Create a new operating loop (writes its markdown file, then imports it).",
-      "destructive": false,
-      "module": "loops",
-      "params": {
-        "spec_json": {
-          "type": "string",
-          "description": "Loop spec as a JSON object string: {name, agent, activation, activation_condition, cadence:[{weekday|daily|monthly_day, time, scope}], state:[paths], steps:[{id, title, kind, owner}], goal, instruction}."
-        },
-        "spec_file": {
-          "type": "string",
-          "description": "Absolute path to a local JSON file holding the loop spec (use instead of spec_json)."
-        }
-      }
-    },
-    {
-      "name": "loops.edit",
-      "description": "Replace an operating loop's spec (frontmatter); its instruction body is kept.",
-      "destructive": false,
-      "module": "loops",
-      "params": {
-        "key": {
-          "type": "string",
-          "required": true,
-          "description": "Loop key."
-        },
-        "spec_json": {
-          "type": "string",
-          "description": "Loop spec as a JSON object string: {name, agent, activation, activation_condition, cadence:[{weekday|daily|monthly_day, time, scope}], state:[paths], steps:[{id, title, kind, owner}], goal, instruction}."
-        },
-        "spec_file": {
-          "type": "string",
-          "description": "Absolute path to a local JSON file holding the loop spec (use instead of spec_json)."
-        }
-      }
-    },
-    {
-      "name": "loop-runs.list",
-      "description": "List operating loop runs, newest first.",
-      "destructive": false,
-      "readOnly": true,
-      "module": "loop-runs",
-      "params": {
-        "status": {
-          "type": "string",
-          "description": "Only runs with this status."
-        },
-        "loop_key": {
-          "type": "string",
-          "description": "Only this loop's runs."
-        },
-        "limit": {
-          "type": "number",
-          "description": "Return at most this many rows."
-        }
-      }
-    },
-    {
-      "name": "loop-runs.get",
-      "description": "Get one loop run with its step states and pending approvals.",
-      "destructive": false,
-      "readOnly": true,
-      "module": "loop-runs",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true,
-          "description": "Record id (from the matching list op)."
-        }
-      }
-    },
-    {
-      "name": "loop-runs.advance",
-      "description": "Execute the next step of a loop run now.",
-      "destructive": false,
-      "module": "loop-runs",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true,
-          "description": "Record id (from the matching list op)."
-        }
-      }
-    },
-    {
-      "name": "loop-runs.approve",
-      "description": "Record the founder's approval decisions on a loop run waiting for approval, then resume it.",
-      "destructive": false,
-      "module": "loop-runs",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true,
-          "description": "Record id (from the matching list op)."
-        },
-        "approve": {
-          "type": "string",
-          "description": "Comma-separated approval item ids to approve."
-        },
-        "reject": {
-          "type": "string",
-          "description": "Comma-separated approval item ids to reject."
-        },
-        "all": {
-          "type": "enum",
-          "values": [
-            "approved",
-            "rejected"
-          ],
-          "description": "Decide every undecided item this way."
-        }
-      }
-    },
-    {
-      "name": "loop-runs.cancel",
-      "description": "Cancel an active loop run.",
-      "destructive": true,
-      "module": "loop-runs",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true,
-          "description": "Record id (from the matching list op)."
-        }
-      }
-    },
-    {
-      "name": "loop-runs.delete",
-      "description": "Delete a loop run.",
-      "destructive": true,
-      "module": "loop-runs",
-      "params": {
-        "id": {
-          "type": "string",
-          "required": true,
-          "description": "Record id (from the matching list op)."
-        }
-      }
-    },
-    {
       "name": "activity.list",
-      "description": "Activity log, newest first.",
+      "description": "Activity log, newest first. Filters combine.",
       "destructive": false,
       "readOnly": true,
       "module": "activity",
@@ -4730,9 +4305,51 @@
           ],
           "description": "Only this status."
         },
+        "source": {
+          "type": "enum",
+          "values": [
+            "people",
+            "agent",
+            "scheduler"
+          ],
+          "description": "Only entries written by people, an AI agent or the scheduler."
+        },
+        "issues": {
+          "type": "boolean",
+          "description": "Only warnings and errors."
+        },
+        "q": {
+          "type": "string",
+          "description": "Text to find in the summary, kind or actor."
+        },
+        "since": {
+          "type": "string",
+          "description": "Only entries at or after this ISO time."
+        },
+        "before": {
+          "type": "string",
+          "description": "Only entries before this ISO time (page with the oldest createdAt)."
+        },
         "limit": {
           "type": "number",
-          "description": "Return at most this many rows."
+          "description": "Return at most this many rows (max 200)."
+        }
+      }
+    },
+    {
+      "name": "activity.daily",
+      "description": "Activity per day for the last N days, split by source (people, AI agent, scheduler), with warnings and errors counted.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "activity",
+      "params": {
+        "days": {
+          "type": "number",
+          "description": "Days back, 1 to 90 (default 30)."
+        },
+        "tz": {
+          "type": "number",
+          "description": "Minutes east of UTC that days are counted in (default 0)."
         }
       }
     },
@@ -4946,6 +4563,93 @@
           "type": "string",
           "required": true,
           "description": "URL of the attachment to remove (from the record)."
+        }
+      }
+    },
+    {
+      "name": "access.list",
+      "description": "Every account that can sign in: email, name, role (investor, viewer, editor, operator, admin, pending), whether it is active, its last visit, and when an unused setup link expires.",
+      "destructive": false,
+      "readOnly": true,
+      "module": "access",
+      "params": {}
+    },
+    {
+      "name": "access.invite",
+      "description": "Create an account and a one-time setup link (valid 7 days) where the person sets their own password. Investors see only Mission, Strategy and the Investor page. Returns link.url for this computer; for someone elsewhere, append the link's fragment (#/setup/...) to the app's public share link from CraftBot.",
+      "destructive": false,
+      "module": "access",
+      "params": {
+        "email": {
+          "type": "string",
+          "required": true,
+          "description": "The person's email (their sign-in)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name; defaults to the part of the email before @."
+        },
+        "role": {
+          "type": "enum",
+          "values": [
+            "investor",
+            "viewer",
+            "editor",
+            "operator",
+            "admin"
+          ],
+          "description": "Account type; default investor."
+        }
+      }
+    },
+    {
+      "name": "access.setup-link",
+      "description": "A new one-time setup link for an existing account (invite again, or reset a forgotten password). Older unused links for that account stop working.",
+      "destructive": false,
+      "module": "access",
+      "params": {
+        "email": {
+          "type": "string",
+          "required": true,
+          "description": "The account's email."
+        }
+      }
+    },
+    {
+      "name": "access.set-role",
+      "description": "Change an account's role. The last admin cannot be demoted.",
+      "destructive": false,
+      "module": "access",
+      "params": {
+        "email": {
+          "type": "string",
+          "required": true,
+          "description": "The account's email."
+        },
+        "role": {
+          "type": "enum",
+          "values": [
+            "investor",
+            "viewer",
+            "editor",
+            "operator",
+            "admin"
+          ],
+          "required": true,
+          "description": "The new role."
+        }
+      }
+    },
+    {
+      "name": "access.deactivate",
+      "description": "Stop an account from signing in (its record stays; an admin can approve it again). Unused setup links for it stop working. The last admin cannot be deactivated.",
+      "destructive": true,
+      "module": "access",
+      "params": {
+        "email": {
+          "type": "string",
+          "required": true,
+          "description": "The account's email."
         }
       }
     }

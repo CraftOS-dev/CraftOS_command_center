@@ -5,7 +5,7 @@
  * Copy this file into your project's frontend/ directory.
  */
 
-export type UserRole = 'admin' | 'operator' | 'editor' | 'viewer' | 'pending'
+export type UserRole = 'admin' | 'operator' | 'editor' | 'viewer' | 'investor' | 'pending'
 
 export interface AuthUser {
   id: number
@@ -14,6 +14,10 @@ export interface AuthUser {
   role: UserRole
   isActive: boolean
   createdAt: string
+  /** Last visit (ISO), null when the account has never signed in. */
+  lastSeen?: string | null
+  /** When the account's unused setup link expires (admin list only). */
+  linkExpiresAt?: string | null
 }
 
 export interface AuthState {
@@ -21,6 +25,13 @@ export interface AuthState {
   token: string | null
   isAuthenticated: boolean
   loading: boolean
+}
+
+export interface SetupLink {
+  token: string
+  expiresAt: string
+  /** "/#/setup/<token>": append to the app's address. */
+  path: string
 }
 
 export interface LoginResponse {

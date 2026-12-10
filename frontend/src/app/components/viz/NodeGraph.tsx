@@ -15,12 +15,20 @@
  *    There is deliberately no button-driven connect mode — the port drag is
  *    the single way to link.
  *  - Double-click empty canvas → onAddAt(world coords).
- *  - Delete key on a selected node → onDeleteSelected.
+ *  - Selection is a set (selectedIds). Click selects one node; Shift or
+ *    Ctrl/Cmd click adds or removes one; left-drag on empty canvas draws a
+ *    selection box (with Shift/Ctrl it adds to the selection). Dragging any
+ *    selected node moves the whole selection.
+ *  - Right- or middle-drag pans, from anywhere on the canvas; wheel zooms.
+ *  - Delete key → onDeleteSelected (the host deletes every selected node).
  */
 
 import { ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
+  FiMaximize,
   FiMaximize2,
+  FiMinimize,
   FiMinus,
   FiPlus,
   FiRotateCcw,
@@ -54,7 +62,8 @@ export interface NodeRenderProps<T> {
 
 interface NodeGraphProps<T extends GraphNode> {
   nodes: T[]
-  selectedId: number | null
+  /** Selected node ids. */
+  selectedIds: number[]
   /** Render node content (positioned with `width`/`height`; you control the inside). */
   renderNode: (props: NodeRenderProps<T>) => ReactNode
   /** Stroke colour for edges entering this child. Default = primary. */
@@ -65,7 +74,8 @@ interface NodeGraphProps<T extends GraphNode> {
   onConnect: (parentId: number, childId: number) => void
   /** Remove a prerequisite link. */
   onDisconnect: (parentId: number, childId: number) => void
-  onSelect: (id: number | null) => void
+  /** The whole next selection. */
+  onSelect: (ids: number[]) => void
   /** Double-click empty canvas → fires with world coords. */
   onAddAt?: (x: number, y: number) => void
   /** Optional auto-layout (computed by the host since it knows the schema). */
@@ -84,19 +94,17 @@ interface NodeGraphProps<T extends GraphNode> {
   onDividersChange?: (next: GraphDivider[]) => void
   /** What a node is called in the UI ("milestone", "feature", …). */
   entityLabel?: string
-  /**
-   * Edge anchoring. 'lr' (default): right edge → left edge, the roadmap
-   * timeline convention. 'auto': each edge leaves/enters the side facing the
-   * other node, so cycles (operating loops) read cleanly in any direction —
-   * topology is treated as fixed, so connect ports and edge-delete are hidden.
-   */
-  edgeMode?: 'lr' | 'auto'
+  /** Name shown in the full-screen bar, e.g. "Roadmap". */
+  title?: string
+  /** Controls repeated in the full-screen bar (filters, "Add work week"), since
+   *  the page header they normally sit in is covered. */
+  headerActions?: ReactNode
 }
 
 export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
   const {
     nodes,
-    selectedId,
+    selectedIds,
     renderNode,
     edgeColor,
     onMove,
@@ -108,13 +116,24 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
     onDeleteSelected,
     nodeWidth = 220,
     nodeHeight = 88,
-    height = 640,
+    height: baseHeight = 640,
     canEdit = true,
     dividers,
     onDividersChange,
     entityLabel = 'milestone',
-    edgeMode = 'lr',
+    title,
+    headerActions,
   } = props
+
+  // Full screen: the canvas moves into a window-filling layer (rendered into
+  // <body>, under side panels and dialogs) and, where the browser allows it,
+  // the page goes truly full screen. The canvas then fills the layer's area.
+  const [full, setFull] = useState(false)
+  const [areaH, setAreaH] = useState(0)
+  const areaRef = useRef<HTMLDivElement>(null)
+  const layerRef = useRef<HTMLDivElement>(null)
+  const nativeFull = useRef(false)
+  const height = full && areaH > 0 ? areaH : baseHeight
 
   const svgRef = useRef<SVGSVGElement>(null)
 
@@ -127,6 +146,12 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
   // Pending in-progress edge during connect (source id + current mouse in world).
   const [pending, setPending] = useState<{ fromId: number; wx: number; wy: number } | null>(null)
   const [hoverNodeId, setHoverNodeId] = useState<number | null>(null)
+  // Selection box while dragging on empty canvas (screen coords) and the
+  // selection it builds on (Shift/Ctrl adds to it).
+  const [box, setBox] = useState<{ x0: number; y0: number; x1: number; y1: number; base: number[] } | null>(null)
+  const selSet = useMemo(() => new Set(selectedIds), [selectedIds])
+  const selRef = useRef(selectedIds)
+  selRef.current = selectedIds
   const [hoverEdge, setHoverEdge] = useState<{ parent: number; child: number } | null>(null)
 
   // Divider drag position (world x) + inline rename state
@@ -141,12 +166,17 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
     | {
         kind: 'node'
         id: number
+        // Every node that moves with it, and where each one started. Ids
+        // keep their own type (record ids are strings).
+        starts: { id: number; x: number; y: number }[]
         startMx: number
         startMy: number
-        startNodeX: number
-        startNodeY: number
         moved: boolean
+        // Shift/Ctrl was held, and whether the node was already selected.
+        toggle: boolean
+        wasSelected: boolean
       }
+    | { kind: 'box'; sx0: number; sy0: number; base: number[]; moved: boolean }
     | { kind: 'edge'; fromId: number }
     | { kind: 'divider'; id: string; startMx: number; startX: number; moved: boolean }
     | { kind: 'minimap' }
@@ -219,6 +249,7 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
   const onMinimapDown = (e: React.MouseEvent) => {
     e.stopPropagation()
     e.preventDefault()
+    if (e.button !== 0) return
     centerViewOnMinimapPoint(e.clientX, e.clientY)
     drag.current = { kind: 'minimap' }
   }
@@ -242,7 +273,8 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [])
+    // The canvas element is recreated when it moves in or out of full screen.
+  }, [full])
 
   // ── global mouse listeners for drag (registered once; state via refs) ──
   useEffect(() => {
@@ -260,6 +292,7 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
       if (d.kind !== null && e.buttons === 0) {
         drag.current = { kind: null }
         setPending(null)
+        setBox(null)
         return
       }
       if (d.kind === 'pan') {
@@ -269,6 +302,7 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
         return
       }
       if (d.kind === 'node') {
+        if (!d.starts.length) return // read-only: clicks select, nothing moves
         const scale = viewRef.current.scale
         const dxScreen = e.clientX - d.startMx
         const dyScreen = e.clientY - d.startMy
@@ -276,9 +310,18 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
         // node must not shift at all.
         if (!d.moved && Math.hypot(dxScreen, dyScreen) <= 5) return
         d.moved = true
-        const nx = d.startNodeX + dxScreen / scale
-        const ny = d.startNodeY + dyScreen / scale
-        setLocalPos((p) => ({ ...p, [d.id]: { x: nx, y: ny } }))
+        const next: Record<number, { x: number; y: number }> = {}
+        for (const s of d.starts) next[s.id] = { x: s.x + dxScreen / scale, y: s.y + dyScreen / scale }
+        setLocalPos((p) => ({ ...p, ...next }))
+        return
+      }
+      if (d.kind === 'box') {
+        const rect = svgRef.current?.getBoundingClientRect()
+        const sx = e.clientX - (rect?.left ?? 0)
+        const sy = e.clientY - (rect?.top ?? 0)
+        if (!d.moved && Math.hypot(sx - d.sx0, sy - d.sy0) <= 3) return
+        d.moved = true
+        setBox({ x0: d.sx0, y0: d.sy0, x1: sx, y1: sy, base: d.base })
         return
       }
       if (d.kind === 'edge') {
@@ -304,12 +347,31 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
       setPending(null)
       if (d.kind === 'node') {
         if (d.moved) {
-          const pos = localPosRef.current[d.id]
-          if (pos) cbRef.current.onMove(d.id, pos.x, pos.y)
+          for (const s of d.starts) {
+            const pos = localPosRef.current[s.id]
+            if (pos) cbRef.current.onMove(s.id, pos.x, pos.y)
+          }
+        } else if (d.toggle) {
+          // Shift/Ctrl click: a node that was already selected leaves the
+          // selection (one that was not joined it on mousedown).
+          if (d.wasSelected) cbRef.current.onSelect(selRef.current.filter((x) => x !== d.id))
         } else {
-          // Barely moved: it's a click — select only (never opens anything)
-          cbRef.current.onSelect(d.id)
+          // Plain click: select only this one (never opens anything)
+          cbRef.current.onSelect([d.id])
         }
+        return
+      }
+      if (d.kind === 'box') {
+        setBox(null)
+        if (!d.moved) {
+          // A click on empty canvas clears the selection; with Shift/Ctrl
+          // (base = the selection) it keeps it.
+          if (!d.base.length) cbRef.current.onSelect([])
+          return
+        }
+        const rect = svgRef.current?.getBoundingClientRect()
+        const ids = idsInScreenBox(d.sx0, d.sy0, e.clientX - (rect?.left ?? 0), e.clientY - (rect?.top ?? 0))
+        cbRef.current.onSelect(Array.from(new Set([...d.base, ...ids])))
         return
       }
       if (d.kind === 'edge') {
@@ -336,6 +398,7 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
     const onBlur = () => {
       drag.current = { kind: null }
       setPending(null)
+      setBox(null)
     }
     window.addEventListener('mousemove', onMove_)
     window.addEventListener('mouseup', onUp)
@@ -351,11 +414,12 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onSelect(null)
+        if (selRef.current.length) onSelect([])
         setPending(null)
+        setBox(null)
         drag.current = { kind: null }
       }
-      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId != null && canEdit) {
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIds.length > 0 && canEdit) {
         // Don't fire when typing in inputs
         const tag = (e.target as HTMLElement | null)?.tagName
         if (tag === 'INPUT' || tag === 'TEXTAREA') return
@@ -364,7 +428,16 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selectedId, onSelect, onDeleteSelected, canEdit])
+  }, [selectedIds, onSelect, onDeleteSelected, canEdit])
+
+  // Drop selected ids whose node is gone (deleted, or hidden by a filter), so
+  // Delete can never reach a node that is not on screen.
+  useEffect(() => {
+    const present = new Set(nodes.map((n) => n.id))
+    const kept = selRef.current.filter((id) => present.has(id))
+    if (kept.length !== selRef.current.length) onSelect(kept)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nodes])
 
   // Reset localPos when nodes prop changes (e.g. after API reload)
   useEffect(() => {
@@ -402,6 +475,80 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
     })
   }, [nodes, nodeWidth, nodeHeight, nodePos])
 
+  // ── full screen ──────────────────────────────────────────────────────
+  // Entering fits the whole graph to the new size (re-fitting while the
+  // browser finishes growing the window); leaving restores the old view.
+  const viewBeforeFull = useRef(view)
+  const fitUntil = useRef(0)
+  const enterFull = () => {
+    viewBeforeFull.current = view
+    fitUntil.current = Date.now() + 1000
+    setFull(true)
+    const root = document.documentElement
+    if (document.fullscreenEnabled && !document.fullscreenElement && root.requestFullscreen) {
+      root
+        .requestFullscreen()
+        .then(() => {
+          nativeFull.current = true
+        })
+        .catch(() => {
+          /* not allowed here (e.g. an embedding frame): the layer still fills the window */
+        })
+    }
+  }
+  const exitFull = () => {
+    const wasNative = nativeFull.current
+    nativeFull.current = false
+    setFull(false)
+    setAreaH(0)
+    setView(viewBeforeFull.current)
+    if (wasNative && document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  }
+  const exitRef = useRef(exitFull)
+  exitRef.current = exitFull
+
+  useLayoutEffect(() => {
+    if (!full) return
+    const el = areaRef.current
+    if (!el) return
+    const measure = () => setAreaH(Math.floor(el.getBoundingClientRect().height))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [full])
+
+  useEffect(() => {
+    if (full && areaH > 0 && Date.now() < fitUntil.current) requestAnimationFrame(() => fitToView())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [full, areaH])
+
+  useEffect(() => {
+    if (!full) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || nativeFull.current) return
+      const t = e.target as HTMLElement | null
+      if (t?.closest?.('input, textarea, select, [contenteditable="true"]')) return
+      // A side panel or dialog open on top owns Escape.
+      const dialogs = Array.from(document.querySelectorAll('[role="dialog"]'))
+      if (dialogs.some((d) => d !== layerRef.current)) return
+      exitRef.current()
+    }
+    // The browser's own Escape (or F11) left native full screen: leave ours too.
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement && nativeFull.current) exitRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('fullscreenchange', onFullscreenChange)
+    }
+  }, [full])
+
   // Whether a screen point is over any visible node (used to differentiate
   // "click empty canvas" from "click a node" without relying on event.target).
   const screenHitsNode = useCallback(
@@ -417,14 +564,35 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
     [nodes, nodeWidth, nodeHeight, nodePos, toWorld],
   )
 
-  // ── canvas mousedown (pan + click-empty + double-click add) ───────────
+  // ── canvas mousedown (box select, right/middle pan, double-click add) ──
+  const isPanButton = (e: React.MouseEvent) => e.button === 1 || e.button === 2
+  const startPan = (e: React.MouseEvent) => {
+    e.preventDefault() // also stops the browser's middle-click autoscroll
+    e.stopPropagation()
+    drag.current = { kind: 'pan', startMx: e.clientX, startMy: e.clientY, startTx: view.tx, startTy: view.ty }
+  }
   const onCanvasDown = (e: React.MouseEvent) => {
+    if (isPanButton(e)) return startPan(e)
+    if (e.button !== 0) return
     e.preventDefault()
     const { sx, sy } = screenFromEvent(e)
     if (screenHitsNode(sx, sy)) return // node handler picks it up
-    // Start panning the empty canvas
-    drag.current = { kind: 'pan', startMx: e.clientX, startMy: e.clientY, startTx: view.tx, startTy: view.ty }
-    onSelect(null)
+    const additive = e.shiftKey || e.ctrlKey || e.metaKey
+    drag.current = { kind: 'box', sx0: sx, sy0: sy, base: additive ? selectedIds : [], moved: false }
+  }
+  // Nodes touching a screen-space rectangle.
+  const idsInScreenBox = (ax: number, ay: number, bx: number, by: number): number[] => {
+    const v = viewRef.current
+    const x0 = (Math.min(ax, bx) - v.tx) / v.scale
+    const x1 = (Math.max(ax, bx) - v.tx) / v.scale
+    const y0 = (Math.min(ay, by) - v.ty) / v.scale
+    const y1 = (Math.max(ay, by) - v.ty) / v.scale
+    return nodesRef.current
+      .filter((n) => {
+        const p = localPosRef.current[n.id] || { x: n.x, y: n.y }
+        return p.x <= x1 && p.x + nodeWidth >= x0 && p.y <= y1 && p.y + nodeHeight >= y0
+      })
+      .map((n) => n.id)
   }
   const onCanvasDblClick = (e: React.MouseEvent) => {
     if (!canEdit || !onAddAt) return
@@ -436,27 +604,31 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
 
   // ── node interactions ────────────────────────────────────────────────
   const onNodeDown = (e: React.MouseEvent, n: T) => {
+    if (isPanButton(e)) return startPan(e)
     e.stopPropagation()
     e.preventDefault()
-    if (!canEdit) {
-      onSelect(n.id)
-      return
+    if (e.button !== 0) return
+    const toggle = e.shiftKey || e.ctrlKey || e.metaKey
+    const wasSelected = selSet.has(n.id)
+    // The nodes this gesture moves: the selection when grabbing a selected
+    // node, otherwise this node (joining the selection with Shift/Ctrl).
+    let moving: number[]
+    if (wasSelected) moving = selectedIds
+    else if (toggle) {
+      moving = [...selectedIds, n.id]
+      onSelect(moving)
+    } else {
+      moving = [n.id]
+      onSelect(moving)
     }
-    const pos = nodePos(n)
-    drag.current = {
-      kind: 'node',
-      id: n.id,
-      startMx: e.clientX,
-      startMy: e.clientY,
-      startNodeX: pos.x,
-      startNodeY: pos.y,
-      moved: false,
-    }
+    const starts = canEdit ? nodes.filter((node) => moving.includes(node.id)).map((node) => ({ id: node.id, ...nodePos(node) })) : []
+    drag.current = { kind: 'node', id: n.id, starts, startMx: e.clientX, startMy: e.clientY, moved: false, toggle, wasSelected }
   }
   const onPortDown = (e: React.MouseEvent, n: T) => {
+    if (isPanButton(e)) return startPan(e)
     e.stopPropagation()
     e.preventDefault()
-    if (!canEdit) return
+    if (!canEdit || e.button !== 0) return
     const { sx, sy } = screenFromEvent(e)
     const w = toWorld(sx, sy)
     drag.current = { kind: 'edge', fromId: n.id }
@@ -466,9 +638,10 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
   // ── divider interactions ─────────────────────────────────────────────
   const divX = (d: GraphDivider) => localDivX[d.id] ?? d.x
   const onDividerDown = (e: React.MouseEvent, d: GraphDivider) => {
+    if (isPanButton(e)) return startPan(e)
     e.stopPropagation()
     e.preventDefault()
-    if (!canEdit || !onDividersChange) return
+    if (!canEdit || !onDividersChange || e.button !== 0) return
     drag.current = { kind: 'divider', id: d.id, startMx: e.clientX, startX: divX(d), moved: false }
   }
   const startDividerRename = (d: GraphDivider) => {
@@ -502,11 +675,33 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
     return list
   }, [nodes])
 
+  // The selection as drawn: while a box is being dragged, its live result.
+  const shownSel = useMemo(
+    () => (box ? new Set([...box.base, ...idsInScreenBox(box.x0, box.y0, box.x1, box.y1)]) : selSet),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [box, selSet, nodes, localPos, view],
+  )
+
   // Pending edge curve from source's right port to current mouse
   const pendingNode = pending ? nodes.find((n) => n.id === pending.fromId) : null
 
-  return (
-    <div style={{ position: 'relative', width: '100%', height, border: '1px solid var(--border-primary)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', background: 'var(--bg-secondary)', userSelect: 'none' }}>
+  const canvas = (
+    <div
+      style={{
+        position: 'relative',
+        width: '100%',
+        height,
+        border: full ? 'none' : '1px solid var(--border-primary)',
+        borderRadius: full ? 0 : 'var(--radius-lg)',
+        overflow: 'hidden',
+        background: 'var(--bg-secondary)',
+        userSelect: 'none',
+      }}
+      // Right-drag pans, so the browser menu stays away (except in text fields).
+      onContextMenu={(e) => {
+        if (!(e.target as HTMLElement)?.closest?.('input, textarea, [contenteditable="true"]')) e.preventDefault()
+      }}
+    >
       {/* Toolbar */}
       <div
         style={{
@@ -554,19 +749,21 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
             size="sm"
             variant="ghost"
             icon={<FiTrash2 size={13} />}
-            disabled={!canEdit || selectedId == null || !onDeleteSelected}
+            disabled={!canEdit || selectedIds.length === 0 || !onDeleteSelected}
             title={
               !canEdit
                 ? 'Read-only'
-                : selectedId == null
+                : selectedIds.length === 0
                 ? `Select a ${entityLabel} to delete`
-                : `Delete the selected ${entityLabel}`
+                : selectedIds.length === 1
+                ? `Delete the selected ${entityLabel}`
+                : `Delete the ${selectedIds.length} selected ${entityLabel}s`
             }
             onClick={() => {
-              if (canEdit && selectedId != null) onDeleteSelected?.()
+              if (canEdit && selectedIds.length > 0) onDeleteSelected?.()
             }}
           >
-            Delete
+            {selectedIds.length > 1 ? `Delete ${selectedIds.length}` : 'Delete'}
           </Button>
           {!canEdit && (
             <span
@@ -608,6 +805,11 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
           {onAutoLayout && (
             <Button size="sm" variant="ghost" icon={<FiZap size={13} />} onClick={onAutoLayout}>
               Auto-layout
+            </Button>
+          )}
+          {!full && (
+            <Button size="sm" variant="ghost" icon={<FiMaximize size={13} />} onClick={enterFull} title="Full screen">
+              Full screen
             </Button>
           )}
         </div>
@@ -705,17 +907,16 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
             const c = nodePos(child)
             const color = edgeColor ? edgeColor(parent, child) : 'var(--color-primary)'
             const isHover = hoverEdge && hoverEdge.parent === parent.id && hoverEdge.child === child.id
-            const anchors =
-              edgeMode === 'auto'
-                ? autoAnchors(p, c, nodeWidth, nodeHeight)
-                : { fromX: p.x + nodeWidth, fromY: p.y + nodeHeight / 2, toX: c.x, toY: c.y + nodeHeight / 2 }
             return (
               <EdgePath
                 key={`${parent.id}-${child.id}`}
-                {...anchors}
+                fromX={p.x + nodeWidth}
+                fromY={p.y + nodeHeight / 2}
+                toX={c.x}
+                toY={c.y + nodeHeight / 2}
                 color={color}
                 isHover={!!isHover}
-                canEdit={canEdit && edgeMode === 'lr'}
+                canEdit={canEdit}
                 onHover={(h) => setHoverEdge(h ? { parent: parent.id, child: child.id } : null)}
                 onDelete={() => onDisconnect(parent.id, child.id)}
               />
@@ -730,8 +931,9 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
           {/* Nodes */}
           {nodes.map((n) => {
             const pos = nodePos(n)
-            const selected = n.id === selectedId
+            const selected = shownSel.has(n.id)
             const hover = n.id === hoverNodeId
+            const ports = canEdit && (hover || (selected && shownSel.size === 1))
             return (
               <g
                 key={n.id}
@@ -752,8 +954,8 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
                     {renderNode({ node: n, width: nodeWidth, height: nodeHeight, selected, hover })}
                   </div>
                 </foreignObject>
-                {/* Output port (right edge) — hidden in fixed-topology mode */}
-                {canEdit && edgeMode === 'lr' && (hover || selected) && (
+                {/* Output port (right edge) */}
+                {ports && (
                   <g
                     transform={`translate(${nodeWidth} ${nodeHeight / 2})`}
                     onMouseDown={(e) => onPortDown(e, n)}
@@ -765,7 +967,7 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
                   </g>
                 )}
                 {/* Input port indicator (left edge), visual only */}
-                {canEdit && edgeMode === 'lr' && (hover || selected) && (
+                {ports && (
                   <circle cx={0} cy={nodeHeight / 2} r={4} fill="var(--bg-tertiary)" stroke="var(--text-muted)" strokeWidth={1} />
                 )}
               </g>
@@ -773,6 +975,20 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
           })}
         </g>
 
+        {/* Selection box */}
+        {box && (
+          <rect
+            x={Math.min(box.x0, box.x1)}
+            y={Math.min(box.y0, box.y1)}
+            width={Math.abs(box.x1 - box.x0)}
+            height={Math.abs(box.y1 - box.y0)}
+            fill="var(--color-primary)"
+            fillOpacity={0.08}
+            stroke="var(--color-primary)"
+            strokeWidth={1}
+            pointerEvents="none"
+          />
+        )}
       </svg>
 
       {/* Divider labels — pinned to the top edge, drag to move the divider */}
@@ -918,7 +1134,7 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
                     y={(np.y - mm.minY) * mm.scale + mm.oy}
                     width={Math.max(3, nodeWidth * mm.scale)}
                     height={Math.max(2, nodeHeight * mm.scale)}
-                    fill={n.id === selectedId ? 'var(--color-primary)' : 'var(--text-muted)'}
+                    fill={shownSel.has(n.id) ? 'var(--color-primary)' : 'var(--text-muted)'}
                   />
                 )
               })}
@@ -938,6 +1154,31 @@ export function NodeGraph<T extends GraphNode>(props: NodeGraphProps<T>) {
         )
       })()}
     </div>
+  )
+
+  if (!full) return canvas
+  return (
+    <>
+      {/* Holds the canvas's place so the page does not jump on the way back. */}
+      <div style={{ height: baseHeight }} aria-hidden />
+      {createPortal(
+        <div ref={layerRef} className="ng-full" role="dialog" aria-modal="true" aria-label={`${title || 'Graph'}, full screen`}>
+          <div className="ng-full-bar">
+            <div className="ng-full-title">{title}</div>
+            <div className="ng-full-actions">
+              {headerActions}
+              <Button size="sm" variant="secondary" icon={<FiMinimize size={13} />} onClick={exitFull} title="Exit full screen (Esc)">
+                Exit full screen
+              </Button>
+            </div>
+          </div>
+          <div ref={areaRef} className="ng-full-area">
+            {canvas}
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
   )
 }
 
@@ -978,30 +1219,11 @@ function FiPlusSvg({ cx, cy }: { cx: number; cy: number }) {
 // Edge path with hover-reveal delete handle at midpoint
 // ────────────────────────────────────────────────────────────────────────
 
-// Side-aware anchors for edgeMode 'auto': the edge leaves the parent from the
-// side facing the child and enters the child from the side facing the parent
-// (dominant axis decides horizontal vs vertical). This is what lets a loop's
-// closing edge run bottom→top or right→left without hooking around the cards.
-function autoAnchors(p: { x: number; y: number }, c: { x: number; y: number }, w: number, h: number) {
-  const dx = c.x + w / 2 - (p.x + w / 2)
-  const dy = c.y + h / 2 - (p.y + h / 2)
-  if (Math.abs(dx) >= Math.abs(dy)) {
-    if (dx >= 0) return { fromX: p.x + w, fromY: p.y + h / 2, fnx: 1, fny: 0, toX: c.x, toY: c.y + h / 2, tnx: -1, tny: 0 }
-    return { fromX: p.x, fromY: p.y + h / 2, fnx: -1, fny: 0, toX: c.x + w, toY: c.y + h / 2, tnx: 1, tny: 0 }
-  }
-  if (dy >= 0) return { fromX: p.x + w / 2, fromY: p.y + h, fnx: 0, fny: 1, toX: c.x + w / 2, toY: c.y, tnx: 0, tny: -1 }
-  return { fromX: p.x + w / 2, fromY: p.y, fnx: 0, fny: -1, toX: c.x + w / 2, toY: c.y + h, tnx: 0, tny: 1 }
-}
-
 function EdgePath({
   fromX,
   fromY,
   toX,
   toY,
-  fnx,
-  fny,
-  tnx,
-  tny,
   color,
   isHover,
   canEdit,
@@ -1012,31 +1234,17 @@ function EdgePath({
   fromY: number
   toX: number
   toY: number
-  /** Optional exit/entry normals (unit vectors). Absent = legacy right→left. */
-  fnx?: number
-  fny?: number
-  tnx?: number
-  tny?: number
   color: string
   isHover: boolean
   canEdit: boolean
   onHover: (h: boolean) => void
   onDelete: () => void
 }) {
-  let c1x: number, c1y: number, c2x: number, c2y: number
-  if (typeof fnx === 'number') {
-    const k = Math.max(40, Math.min(150, Math.hypot(toX - fromX, toY - fromY) * 0.45))
-    c1x = fromX + fnx * k
-    c1y = fromY + (fny || 0) * k
-    c2x = toX + (tnx || 0) * k
-    c2y = toY + (tny || 0) * k
-  } else {
-    const dx = Math.max(40, Math.abs(toX - fromX) * 0.5)
-    c1x = fromX + dx
-    c1y = fromY
-    c2x = toX - dx
-    c2y = toY
-  }
+  const dx = Math.max(40, Math.abs(toX - fromX) * 0.5)
+  const c1x = fromX + dx
+  const c1y = fromY
+  const c2x = toX - dx
+  const c2y = toY
   const path = `M ${fromX} ${fromY} C ${c1x} ${c1y} ${c2x} ${c2y} ${toX} ${toY}`
   // Approximate the bezier midpoint (t = 0.5 cubic)
   const t = 0.5

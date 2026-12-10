@@ -12,3 +12,8 @@
  */
 
 routerAdd('GET', '/xapi/mission/overview', (e) => require(`${__hooks}/lib_routes_mission_ext.js`).overview(e));
+
+// Mission's calendar (roadmap targets, compliance deadlines for admins, custom events).
+routerAdd('GET', '/xapi/calendar/feed', (e) => require(`${__hooks}/lib_routes_mission_ext.js`).calendarFeed(e));
+routerAdd('POST', '/xapi/calendar/events', (e) => require(`${__hooks}/lib_routes_mission_ext.js`).calendarCreate(e));
+routerAdd('DELETE', '/xapi/calendar/events/{id}', (e) => require(`${__hooks}/lib_routes_mission_ext.js`).calendarDelete(e));

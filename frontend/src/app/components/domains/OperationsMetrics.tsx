@@ -260,7 +260,7 @@ function Sources({ sources }: { sources: any[] }) {
 // KPI tiles
 // ────────────────────────────────────────────────────────────────────────────
 
-function Delta({ value, text, goodWhenUp = true }: { value: number | null; text: string; goodWhenUp?: boolean }) {
+export function Delta({ value, text, goodWhenUp = true }: { value: number | null; text: string; goodWhenUp?: boolean }) {
   if (value === null || value === undefined || isNaN(value)) return <span className="mx-delta">{text}</span>
   const up = value > 0
   const flat = value === 0
@@ -274,7 +274,7 @@ function Delta({ value, text, goodWhenUp = true }: { value: number | null; text:
   )
 }
 
-function Tile({ label, value, delta, sub, spark }: { label: string; value: string; delta?: any; sub?: string; spark?: number[] }) {
+export function Tile({ label, value, delta, sub, spark }: { label: string; value: string; delta?: any; sub?: string; spark?: number[] }) {
   return (
     <div className="mx-tile">
       <div className="mx-tile-label">{label}</div>

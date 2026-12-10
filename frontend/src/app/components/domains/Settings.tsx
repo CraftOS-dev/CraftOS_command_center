@@ -1,33 +1,31 @@
 // @ts-nocheck
 import { confirm } from '../common/confirm'
 import { useEffect, useState } from 'react'
-import { FiCheck, FiPlay, FiServer, FiShield, FiUserX } from 'react-icons/fi'
+import { FiCheck, FiCopy, FiLink, FiPlay, FiServer, FiShield, FiUserPlus, FiUserX } from 'react-icons/fi'
 import { toast } from 'react-toastify'
 
-import { Button, Card, EmptyState, Input, Select } from '../ui'
+import { Button, Card, EmptyState, Input, Modal, Select } from '../ui'
 import { DomainTabs } from '../common/DomainTabs'
-import { ListHeader, ListRow } from '../common/ListRow'
+import { ListHeader, ListRow, ListTable } from '../common/ListRow'
 import { PageHeader } from '../common/PageHeader'
 import { SavedFlash } from '../common/SavedFlash'
 import { StatusBadge } from '../common/StatusBadge'
 import { DotTimeline } from '../../charts'
 import { api } from '../../api'
 import type { AppSetting, IntegrationStatusItem, SyncJob } from '../../types'
-import type { AuthUser, UserRole } from '../../auth_types'
+import type { AuthUser, SetupLink, UserRole } from '../../auth_types'
 
 const KNOWN: { key: string; description: string; placeholder?: string }[] = [
   { key: 'discord_guild_id', description: 'Discord server (guild) id used for the pulse sync.', placeholder: 'e.g. 1098765432101234567' },
-  { key: 'discord_default_channel_id', description: 'Channel id that workflows post to (standup rollup, daily digest, burn alert).', placeholder: 'e.g. 1098765432109876543' },
   { key: 'gdrive_data_room_folder_id', description: 'Gdrive folder id used for the data-room listing (from the folder URL).', placeholder: 'e.g. 1AbCdEfGhIjKlMnOpQrStUv' },
   { key: 'github_stars_repo', description: 'Repository whose star count Mission Control tracks (synced hourly). Empty = falls back to the first product’s bound repo.', placeholder: 'owner/repo' },
   { key: 'research_refresh_days', description: 'Auto re-run Growth research topics whose last report is older than this many days. 0 disables auto-refresh.', placeholder: '7' },
-  { key: 'llm_cost_alert_threshold_usd', description: 'Burn-alert workflow fires when MTD LLM cost exceeds this USD value.', placeholder: '500' },
-  { key: 'runway_alert_months', description: 'Runway-check workflow alerts when runway drops below this many months.', placeholder: '6' },
+  { key: 'runway_alert_months', description: 'Operations > Metrics flags runway below this many months.', placeholder: '6' },
 ]
 
 // Human explanations for the scheduler's job names (Sync jobs tab).
 const JOB_INFO: Record<string, string> = {
-  integration_status: 'Checks which CraftBot integrations are connected — powers the sidebar dots and Integrations tab.',
+  integration_status: 'Checks which CraftBot integrations are connected for the Integrations tab.',
   stripe_revenue: 'Pulls MRR / ARR from Stripe into Money and Mission Control.',
   discord_pulse: 'Reads Discord activity per team member for the People page pulse.',
   gdrive_data_room: 'Lists the investor data-room folder from Google Drive (Operations).',
@@ -91,7 +89,7 @@ function AppSettingsTab() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-      <PageHeader title="App settings" subtitle="Configure the integrations the scheduler and workflows depend on. Admin-only." />
+      <PageHeader title="App settings" subtitle="Configure the integrations the scheduler depends on. Admin-only." />
       {loading && rows.length === 0 ? (
         <Card padding="lg">
           <div style={{ color: 'var(--text-muted)' }}>Loading…</div>
@@ -314,18 +312,20 @@ function IntegrationsTab() {
         <EmptyState icon={<FiServer size={32} />} title="No integrations reported" message="The bridge returned no integrations — check CraftBot." />
       ) : (
         <Card padding="none" style={{ overflow: 'hidden' }}>
-          <ListHeader columns="minmax(180px, 1fr) 140px">
-            <span>Integration</span>
-            <span>Status</span>
-          </ListHeader>
-          {rows.map((it, i) => (
-            <ListRow key={(it.integrationId || String(i))} columns="minmax(180px, 1fr) 140px">
-              <span style={{ textTransform: 'capitalize' }}>
-                {(it.integrationId || 'unknown').replace(/_/g, ' ')}
-              </span>
-              <StatusBadge status={it.connected ? 'success' : 'default'} />
-            </ListRow>
-          ))}
+          <ListTable columns="minmax(180px, 1fr) 140px">
+            <ListHeader>
+              <span>Integration</span>
+              <span>Status</span>
+            </ListHeader>
+            {rows.map((it, i) => (
+              <ListRow key={(it.integrationId || String(i))}>
+                <span style={{ textTransform: 'capitalize' }}>
+                  {(it.integrationId || 'unknown').replace(/_/g, ' ')}
+                </span>
+                <StatusBadge status={it.connected ? 'success' : 'default'} />
+              </ListRow>
+            ))}
+          </ListTable>
         </Card>
       )}
     </div>
@@ -333,6 +333,7 @@ function IntegrationsTab() {
 }
 
 const ROLE_OPTIONS = [
+  { value: 'investor', label: 'Investor' },
   { value: 'viewer', label: 'Viewer' },
   { value: 'editor', label: 'Editor' },
   { value: 'operator', label: 'Operator' },
@@ -340,15 +341,42 @@ const ROLE_OPTIONS = [
 ]
 
 const ROLE_LEGEND: { role: string; desc: string }[] = [
-  { role: 'Viewer', desc: 'Mission dashboard only — cannot edit or trigger anything.' },
+  { role: 'Investor', desc: 'Mission, Strategy and the Investor dashboard only. Cannot edit or trigger anything.' },
+  { role: 'Viewer', desc: 'Mission dashboard only. Cannot edit or trigger anything.' },
   { role: 'Editor', desc: 'All work pages with full create/edit/delete. No LLM-powered actions.' },
-  { role: 'Operator', desc: 'Editor + LLM triggers (research, repurposing, digests, workflows). No admin pages.' },
+  { role: 'Operator', desc: 'Editor + LLM triggers (research, repurposing, digests). No admin pages.' },
   { role: 'Admin', desc: 'Everything, plus Money / Operations / Activity / Settings, join approvals and roles.' },
 ]
+
+const SHARE_KEY = 'ccc-share-link'
+const readShare = () => {
+  try {
+    return localStorage.getItem(SHARE_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+const isLoopback = () => /^(127\.|localhost$|\[::1\]$)/.test(window.location.hostname)
+
+/** "Dec 12" style date, or '' */
+const shortDate = (iso?: string | null) => {
+  if (!iso) return ''
+  const t = Date.parse(iso.length <= 19 && !iso.endsWith('Z') ? `${iso}Z` : iso)
+  return isNaN(t) ? '' : new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })
+}
+
+function lastVisit(u: AuthUser) {
+  if (!u.isActive) return 'Deactivated'
+  if (u.lastSeen) return shortDate(u.lastSeen)
+  if (u.linkExpiresAt) return 'Invited, not signed in'
+  return 'Never'
+}
 
 function UsersTab() {
   const [users, setUsers] = useState<AuthUser[]>([])
   const [loading, setLoading] = useState(true)
+  const [inviteOpen, setInviteOpen] = useState(false)
+  const [issued, setIssued] = useState<{ user: AuthUser; link: SetupLink } | null>(null)
   const load = async () => {
     setLoading(true)
     try {
@@ -395,7 +423,7 @@ function UsersTab() {
     }
   }
   const deactivate = async (u: AuthUser) => {
-    if (!await confirm(`Deactivate ${u.username}?`)) return
+    if (!await confirm(`Deactivate ${u.username}? They can no longer sign in.`)) return
     try {
       await api.deactivateUser(u.id)
       await load()
@@ -403,12 +431,27 @@ function UsersTab() {
       toast.error(e?.message)
     }
   }
+  const newLink = async (u: AuthUser) => {
+    try {
+      const r = await api.userSetupLink(u.id)
+      setIssued(r)
+      await load()
+    } catch (e: any) {
+      toast.error(e?.message)
+    }
+  }
 
+  const cols = 'minmax(130px, 1fr) minmax(170px, 1.2fr) 130px 150px'
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <PageHeader
         title="Users & roles"
-        subtitle="Approve join requests and manage roles. Admin-only — the last admin can't be demoted."
+        subtitle="Invite people, approve join requests and manage roles. The last admin cannot be demoted."
+        actions={
+          <Button size="sm" icon={<FiUserPlus size={13} />} onClick={() => setInviteOpen(true)}>
+            Invite
+          </Button>
+        }
       />
 
       {pending.length > 0 && (
@@ -436,37 +479,39 @@ function UsersTab() {
           <div style={{ color: 'var(--text-muted)', textAlign: 'center' }}>Loading…</div>
         </Card>
       ) : members.length === 0 ? (
-        <EmptyState icon={<FiShield size={32} />} title="No users yet" message="Just you so far." />
+        <EmptyState icon={<FiShield size={32} />} title="No users yet" message="Invite someone to get started." />
       ) : (
         <Card padding="none" style={{ overflow: 'hidden' }}>
-          <ListHeader columns="minmax(140px, 1fr) minmax(180px, 1fr) 140px 100px">
-            <span>Username</span>
+          <ListTable columns={cols}>
+          <ListHeader>
+            <span>Name</span>
             <span>Email</span>
             <span>Role</span>
-            <span>Active</span>
+            <span>Last visit</span>
           </ListHeader>
           {members.map((u) => (
             <ListRow
               key={u.id}
-              columns="minmax(140px, 1fr) minmax(180px, 1fr) 140px 100px"
               actions={
-                u.isActive ? (
-                  <Button size="sm" variant="ghost" icon={<FiUserX size={13} />} onClick={() => deactivate(u)}>
-                    Deactivate
+                <>
+                  <Button size="sm" variant="ghost" icon={<FiLink size={13} />} onClick={() => newLink(u)} title="A one-time link to set a password: to invite again or reset a forgotten password">
+                    Setup link
                   </Button>
-                ) : undefined
+                  {u.isActive && (
+                    <Button size="sm" variant="ghost" icon={<FiUserX size={13} />} onClick={() => deactivate(u)}>
+                      Deactivate
+                    </Button>
+                  )}
+                </>
               }
             >
-              <span style={{ fontWeight: 600 }}>{u.username}</span>
-              <span style={{ color: 'var(--text-secondary)' }}>{u.email}</span>
-              <Select
-                value={u.role}
-                options={ROLE_OPTIONS}
-                onChange={(e) => setRole(u, e.target.value as UserRole)}
-              />
-              <StatusBadge status={u.isActive ? 'success' : 'default'} />
+              <span style={{ fontWeight: 600, minWidth: 0, overflowWrap: 'anywhere', opacity: u.isActive ? 1 : 0.6 }}>{u.username}</span>
+              <span style={{ color: 'var(--text-secondary)', minWidth: 0, overflowWrap: 'anywhere' }}>{u.email}</span>
+              <Select value={u.role} options={ROLE_OPTIONS} onChange={(e) => setRole(u, e.target.value as UserRole)} aria-label={`Role of ${u.username}`} />
+              <span style={{ color: u.isActive ? 'var(--text-secondary)' : 'var(--text-muted)', fontSize: 'var(--font-size-sm)' }}>{lastVisit(u)}</span>
             </ListRow>
           ))}
+          </ListTable>
         </Card>
       )}
 
@@ -492,7 +537,128 @@ function UsersTab() {
           ))}
         </div>
       </Card>
+
+      <InviteModal
+        open={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        onCreated={async (r) => {
+          setInviteOpen(false)
+          setIssued(r)
+          await load()
+        }}
+      />
+      <LinkModal issued={issued} onClose={() => setIssued(null)} />
     </div>
+  )
+}
+
+/** Name, email and role: creates the account and its one-time setup link. */
+function InviteModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (r: { user: AuthUser; link: SetupLink }) => void }) {
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [role, setRoleChoice] = useState<UserRole>('investor')
+  const [saving, setSaving] = useState(false)
+  useEffect(() => {
+    if (open) {
+      setName('')
+      setEmail('')
+      setRoleChoice('investor')
+    }
+  }, [open])
+  const submit = async () => {
+    if (!email.trim()) return
+    setSaving(true)
+    try {
+      onCreated(await api.createUser({ email: email.trim(), username: name.trim(), role }))
+    } catch (e: any) {
+      toast.error(e?.message || 'Could not create the account')
+    } finally {
+      setSaving(false)
+    }
+  }
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Invite someone"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button loading={saving} disabled={!email.trim()} onClick={submit}>
+            Create invite link
+          </Button>
+        </>
+      }
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Jane Smith" autoFocus />
+        <Input label="Email" required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="jane@fund.com" onKeyDown={(e) => e.key === 'Enter' && submit()} />
+        <Select label="Account type" value={role} options={ROLE_OPTIONS} onChange={(e) => setRoleChoice(e.target.value as UserRole)} hint={ROLE_LEGEND.find((r) => r.role.toLowerCase() === role)?.desc} />
+      </div>
+    </Modal>
+  )
+}
+
+/** The one-time link, built on the address the person will use. */
+function LinkModal({ issued, onClose }: { issued: { user: AuthUser; link: SetupLink } | null; onClose: () => void }) {
+  const [share, setShare] = useState(readShare)
+  const local = isLoopback()
+  if (!issued) return null
+  const fragment = issued.link.path.replace(/^\//, '')
+  const base = share.trim() ? share.trim().replace(/#.*$/, '') : window.location.origin + '/'
+  const url = base + fragment
+  const remember = (v: string) => {
+    setShare(v)
+    try {
+      localStorage.setItem(SHARE_KEY, v)
+    } catch {
+      /* the link still builds for this visit */
+    }
+  }
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url)
+      toast.success('Link copied')
+    } catch {
+      toast.error('Copy failed: select the link and copy it')
+    }
+  }
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      size="lg"
+      title={`Setup link for ${issued.user.username}`}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Done
+          </Button>
+          <Button icon={<FiCopy size={13} />} onClick={copy}>
+            Copy link
+          </Button>
+        </>
+      }
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', fontSize: 'var(--font-size-sm)' }}>
+        <div style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+          Send this link to {issued.user.email}. It works once, expires on {shortDate(issued.link.expiresAt)}, and lets them choose their own password.
+          {issued.user.role === 'investor' ? ' As an investor they see Mission, Strategy and the Investor dashboard only.' : ''}
+        </div>
+        <Input label="Link" value={url} readOnly onFocus={(e) => e.target.select()} />
+        {(local || share) && (
+          <Input
+            label="Public share link"
+            value={share}
+            onChange={(e) => remember(e.target.value)}
+            placeholder="Paste the app's public share link from CraftBot"
+            hint={local ? 'This address only opens on this computer. For someone elsewhere, paste the app’s public share link from CraftBot and the link above updates.' : 'The link above is built on this address.'}
+          />
+        )}
+      </div>
+    </Modal>
   )
 }
 

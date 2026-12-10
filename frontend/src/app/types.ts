@@ -604,50 +604,34 @@ export interface KnowledgeQA {
 }
 
 // ----------------------------------------------------------------------------
-// Activity / Workflows / Mission / Settings
+// Activity / Mission / Settings
 // ----------------------------------------------------------------------------
 
 export type ActivityStatus = 'info' | 'success' | 'warning' | 'error'
 
+/** Who wrote an entry: a person, an AI agent, or the scheduler. */
+export type ActivitySource = 'people' | 'agent' | 'scheduler'
+
 export interface ActivityLogEntry {
   id: number
   actor: string
+  source: ActivitySource
   kind: string
   target: string
   summary: string
   payload: Record<string, unknown>
   status: ActivityStatus
+  /** Exact UTC ISO time, e.g. 2026-12-06T06:23:58.300Z. */
   createdAt: string
 }
 
-export interface Workflow {
-  id: number
-  key: string
-  name: string
-  description: string
-  category: string
-  sideEffects: string[]
-  inline: boolean
-  enabled: boolean
-  isBuiltin: boolean
-  createdAt: string
-  updatedAt: string
-}
-
-export type RunStatus = 'pending' | 'running' | 'success' | 'error'
-
-export interface WorkflowRun {
-  id: number
-  workflowId: number | null
-  workflowKey: string
-  triggeredBy: string
-  status: RunStatus
-  inputPayload: Record<string, unknown>
-  outputPayload: Record<string, unknown>
-  resultMd: string
-  error: string
-  startedAt: string
-  finishedAt: string
+/** One day of the Activity chart (activity.daily). */
+export interface ActivityDay {
+  day: string
+  people: number
+  agent: number
+  scheduler: number
+  issues: number
 }
 
 // ---- Development cycles (Product > Development Cycle)
@@ -690,91 +674,6 @@ export interface CycleItem {
   notes: string
   attachments: Attachment[]
   orderIdx: number
-  createdAt: string
-}
-
-// ---- Operating loops (Workflows > Loops; mirror of company_os operating-loops md files)
-
-export type LoopStepKind = 'read' | 'analyze' | 'draft' | 'gate' | 'write' | 'report'
-
-export interface LoopStep {
-  id: string
-  title: string
-  kind: LoopStepKind
-  owner: string
-}
-
-export interface LoopCadenceEntry {
-  time: string
-  scope: string
-  weekday?: string
-  daily?: boolean
-  monthly_day?: number
-}
-
-export interface Loop {
-  id: string
-  loopKey: string
-  number: number
-  name: string
-  agent: string
-  activation: 'active' | 'conditional' | 'paused'
-  activationCondition: string
-  cadence: LoopCadenceEntry[]
-  stateRefs: string[]
-  steps: LoopStep[]
-  layout: Record<string, { x: number; y: number }>
-  instruction: string
-  bodyMd: string
-  sourceFile: string
-  nextDueAt: string
-  importedAt: string
-  updatedAt: string
-}
-
-export type LoopRunStatus = 'pending' | 'running' | 'waiting_approval' | 'success' | 'error' | 'cancelled'
-
-export interface LoopStepState {
-  id: string
-  title: string
-  kind: string
-  owner: string
-  status: 'pending' | 'running' | 'waiting' | 'done' | 'failed'
-  summary?: string
-  output_md?: string
-  started_at?: string
-  finished_at?: string
-}
-
-export interface LoopApproval {
-  id: string
-  title: string
-  body: string
-  decision: 'pending' | 'approved' | 'rejected'
-  track?: string
-  record_id?: string
-  updates?: Record<string, string>
-  file?: string
-  append?: string
-}
-
-export interface LoopRun {
-  id: string
-  loopId: string
-  loopKey: string
-  loopName: string
-  scope: string
-  status: LoopRunStatus
-  currentStep: string
-  stepIndex: number
-  stepStates: LoopStepState[]
-  approvals: LoopApproval[]
-  resultMd: string
-  error: string
-  triggeredBy: string
-  startedAt: string
-  finishedAt: string
-  advancedAt: string
   createdAt: string
 }
 
@@ -859,10 +758,10 @@ export type DomainKey =
   | 'growth'
   | 'relationships'
   | 'money'
+  | 'investor'
   | 'operations'
   | 'knowledge'
   | 'activity'
-  | 'workflows'
   | 'settings'
 
 // ── Company OS repo sync ────────────────────────────────────────────────────

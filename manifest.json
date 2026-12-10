@@ -157,7 +157,7 @@
     },
     {
       "name": "metrics",
-      "summary": "dashboard, refresh",
+      "summary": "dashboard, refresh, investor-view",
       "entities": []
     },
     {
@@ -263,32 +263,8 @@
       "entities": []
     },
     {
-      "name": "workflows",
-      "summary": "list, get, create, update, delete, trigger",
-      "entities": [
-        "workflows"
-      ]
-    },
-    {
-      "name": "workflow-runs",
-      "summary": "list, get, update, delete",
-      "entities": []
-    },
-    {
-      "name": "loops",
-      "summary": "list, get, start, create, edit",
-      "entities": [
-        "loops"
-      ]
-    },
-    {
-      "name": "loop-runs",
-      "summary": "list, get, advance, approve, cancel, delete",
-      "entities": []
-    },
-    {
       "name": "activity",
-      "summary": "list, log, delete",
+      "summary": "list, daily, log, delete",
       "entities": [
         "activity_log"
       ]
@@ -340,7 +316,6 @@
         "gdrive_data_room_items",
         "knowledge_digests",
         "knowledge_qa",
-        "workflow_runs",
         "app_settings",
         "sync_jobs",
         "integration_status_cache",
@@ -350,12 +325,16 @@
         "cap_table_entries",
         "reimbursement_entries",
         "financial_plan",
-        "loop_runs",
         "dev_cycles",
         "cycle_items",
         "ops_tasks",
         "metric_points"
       ]
+    },
+    {
+      "name": "access",
+      "summary": "list, invite, setup-link, set-role, deactivate",
+      "entities": []
     }
   ],
   "modificationLock": false,
